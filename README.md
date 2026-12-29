@@ -1,10 +1,14 @@
 # 서비스 공장 (Service Factory)
 
+**데모: <https://parksungyun0411.github.io/service-factory/>**
+
+도구 바로 가기: [이후에](https://parksungyun0411.github.io/service-factory/aedo/app.html) · [환급지킴이](https://parksungyun0411.github.io/service-factory/sangjo/calc.html) · [유언이후](https://parksungyun0411.github.io/service-factory/jasan/app/) · [정산말끔](https://parksungyun0411.github.io/service-factory/jeongsan/app/) · [법규나라](https://parksungyun0411.github.io/service-factory/lawcheck/)
+
 아이디어별 검증용 랜딩 페이지와, 그중 일부를 바로 써 볼 수 있게 만든 MVP 도구 모음. **만들기 전에 수요부터 잰다.** 대기자 가입 수로 계속 만들지(keep) 접을지(kill)를 판단한다.
 
 빌드 단계 없는 정적 HTML·JS이고, 서버 코드는 법규나라 백엔드인 Cloudflare Worker(`worker/`) 하나다.
 
-> 2026년 12월 29일 현재 페이지도 Worker도 배포하지 않았고 대기자 폼도 연결하지 않았다. 그래서 목적이던 **수요 측정은 아직 하지 않았고**, keep·kill을 판단한 서비스도 없다. 도구 다섯 개는 로컬에서 설정 없이 동작하지만, 법규나라의 AI 점검은 Worker를 배포해야 켜진다. 어떤 도구도 법률·세무 검토를 받지 않았다. 자세한 범위는 [확인한 것과 확인하지 못한 것](#확인한-것과-확인하지-못한-것)에 적었다.
+> 2026년 12월 29일 현재 정적 페이지는 GitHub Pages에 배포했고, 법규나라 Worker와 대기자 폼은 연결하지 않았다. 그래서 **법규나라의 AI 점검과, 목적이던 수요 측정은 아직 하지 않았다.** keep·kill을 판단한 서비스도 없다. 도구 다섯 개는 데모에서 바로 쓸 수 있고, 법규나라는 규칙셋 표현만 찾는다. 어떤 도구도 법률·세무 검토를 받지 않았다. 자세한 범위는 [확인한 것과 확인하지 못한 것](#확인한-것과-확인하지-못한-것)에 적었다.
 
 ## 구조
 
@@ -42,10 +46,10 @@ service-factory/
 
 확인한 것
 
-- 다섯 도구를 로컬 정적 서버로 띄워 브라우저에서 실행했고, 페이지 사이 링크가 모두 열리는지 봤다.
+- 배포된 주소에서 다섯 도구에 값을 넣어 결과가 나오는지 브라우저로 확인했다. 페이지 10개와 페이지가 불러오는 js·css, 페이지 사이 링크도 모두 열린다.
 - 환급지킴이 정기형 계산은 고시 별표 1의 120개 회차 예시와 모두 일치한다.
 - 이후에의 날짜 기한 여섯 개는 법령 원문이나 정부 안내와 대조했다(아래 표).
-- 정산말끔은 직접 만든 가짜 정산서(xlsx, CP949 CSV)를 브라우저에서 올려 확인했다.
+- 정산말끔은 직접 만든 가짜 정산서를 브라우저에서 올려 확인했다. 배포된 주소에서는 xlsx와 UTF-8 CSV, 로컬에서는 CP949 CSV를 썼다.
 - 법규나라 Worker는 가짜 Claude 응답을 쓰는 테스트로만 확인했다.
 
 확인하지 못한 것
@@ -57,7 +61,7 @@ service-factory/
 
 2026년 6월에 쓴 설계와 다른 점
 
-- 배포한 뒤 도구 사용과 대기자 등록을 재려던 계획은 아직 실행하지 않았다.
+- 도구 사용과 대기자 등록을 재려던 계획은 아직 실행하지 않았다. 페이지는 배포했지만 방문자 측정과 대기자 폼을 붙이지 않았다.
 - 법규나라 규칙은 30~50개를 계획했지만 지금은 15개다. 규칙셋은 서버에만 두려 했으나, Worker 없이도 표현을 찾을 수 있게 브라우저에서도 읽도록 바꿨다.
 - 환급지킴이는 첫 버전에서 빼기로 했던 부정기형 계산과 내용증명 초안까지 넣었다.
 
@@ -156,7 +160,7 @@ npx wrangler secret put ANTHROPIC_API_KEY   # Claude API 키를 Cloudflare Secre
 모델은 `worker/src/claude.js`의 `claude-sonnet-4-6`이다. 2027년 2월 17일 이후 종료될 수 있다고 [공지](https://platform.claude.com/docs/en/models/sonnet-4-6/overview)돼 있으니 배포할 때 지원 상태를 확인한다.
 
 ### 4. GitHub Pages
-저장소 Settings → Pages에서 `main` 브랜치, `/ (root)`를 고르면 정적 페이지가 배포된다. 비공개 저장소는 GitHub 플랜에 따라 Pages를 쓰지 못할 수 있다.
+이 저장소는 Settings → Pages에서 `main` 브랜치, `/ (root)`를 골라 <https://parksungyun0411.github.io/service-factory/>에 배포했다. `main`에 push하면 다시 배포된다. 포크해서 올릴 때도 같은 설정을 쓰면 되고, 비공개 저장소는 GitHub 플랜에 따라 Pages를 쓰지 못할 수 있다.
 
 ## kill / keep 기준 (미리 정해둘 것)
 

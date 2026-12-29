@@ -1,0 +1,131 @@
+/* 서비스 공장 공유 랜딩 템플릿 — 검증용 */
+:root {
+  --bg: #0b0e14;
+  --surface: #141925;
+  --surface-2: #1c2333;
+  --text: #e8ecf4;
+  --muted: #97a3b6;
+  --line: rgba(255, 255, 255, 0.08);
+  --accent: #4f8cff;        /* 페이지별 오버라이드 */
+  --accent-soft: rgba(79, 140, 255, 0.14);
+  --radius: 16px;
+  --maxw: 720px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.01em;
+}
+.wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+
+/* hero */
+.hero {
+  padding: 96px 0 72px;
+  text-align: center;
+  background:
+    radial-gradient(1200px 400px at 50% -10%, var(--accent-soft), transparent 70%);
+}
+.badge {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 6px 14px;
+  border-radius: 999px;
+  margin-bottom: 24px;
+}
+.hero h1 {
+  font-size: clamp(30px, 6vw, 48px);
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+  margin-bottom: 20px;
+}
+.hero h1 .hl { color: var(--accent); }
+.hero .sub {
+  font-size: clamp(16px, 2.6vw, 19px);
+  color: var(--muted);
+  max-width: 540px;
+  margin: 0 auto 36px;
+}
+
+/* CTA / form */
+.cta-form {
+  display: flex;
+  gap: 8px;
+  max-width: 440px;
+  margin: 0 auto;
+  flex-wrap: wrap;
+}
+.cta-form input[type="email"] {
+  flex: 1 1 220px;
+  padding: 15px 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 15px;
+}
+.cta-form input::placeholder { color: var(--muted); }
+.cta-form button {
+  flex: 0 0 auto;
+  padding: 15px 24px;
+  border: none;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform 0.08s ease, opacity 0.2s ease;
+}
+.cta-form button:hover { transform: translateY(-1px); }
+.cta-form input:disabled, .cta-form button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.cta-note { font-size: 13px; color: var(--muted); margin-top: 12px; }
+
+/* sections */
+section { padding: 56px 0; }
+.section-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 14px;
+}
+h2 { font-size: clamp(22px, 4vw, 30px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 28px; }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px 20px; }
+.stat .num { font-size: clamp(24px, 5vw, 34px); font-weight: 800; color: var(--accent); letter-spacing: -0.02em; }
+.stat .lbl { font-size: 14px; color: var(--muted); margin-top: 6px; }
+
+.steps { display: grid; gap: 14px; }
+.step { display: flex; gap: 18px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 24px; }
+.step .n { flex: 0 0 34px; height: 34px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); font-weight: 800; display: grid; place-items: center; }
+.step h3 { font-size: 17px; font-weight: 700; margin-bottom: 4px; }
+.step p { font-size: 15px; color: var(--muted); }
+
+.pain { background: var(--surface-2); border-left: 3px solid var(--accent); border-radius: 12px; padding: 22px 24px; font-size: 16px; }
+.pain strong { color: var(--text); }
+
+/* closing CTA */
+.closing { text-align: center; background: radial-gradient(900px 300px at 50% 120%, var(--accent-soft), transparent 70%); }
+.closing h2 { margin-bottom: 24px; }
+
+footer { border-top: 1px solid var(--line); padding: 32px 0; text-align: center; color: var(--muted); font-size: 13px; }
+footer a { color: var(--muted); }
+
+.success { display: none; background: var(--accent-soft); color: var(--accent); border-radius: 12px; padding: 14px; font-weight: 600; margin-top: 12px; }
+
+@media (max-width: 560px) {
+  .stats { grid-template-columns: 1fr; }
+  .hero { padding: 72px 0 56px; }
+}

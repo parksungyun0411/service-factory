@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>서비스 공장 — 검증 중인 아이디어</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="shared/style.css" />
+  <style>
+    .grid { display: grid; gap: 16px; margin-top: 32px; }
+    .card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 26px; color: var(--text); text-decoration: none; transition: transform 0.1s ease, border-color 0.2s; }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card h3 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 15px; }
+    .card .arrow { color: var(--accent); font-weight: 700; margin-top: 12px; display: inline-block; }
+  </style>
+</head>
+<body>
+  <header class="hero" style="padding:80px 0 40px">
+    <div class="wrap">
+      <span class="badge">검증 중</span>
+      <h1 style="font-size:34px">지금 수요를 재고 있는<br /><span class="hl">아이디어들</span></h1>
+      <p class="sub">관심 가는 게 있다면 대기자로 등록해 주세요. 반응이 좋은 것부터 진짜로 만듭니다.</p>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="grid">
+      <a class="card" href="lawcheck/"><h3>법규나라</h3><p>AI 광고 카피, 올리기 전에 표시광고법·식약처 위반 소지를 점검.</p><span class="arrow">살펴보기 →</span></a>
+      <a class="card" href="jeongsan/"><h3>정산말끔</h3><p>배달앱이 떼간 수수료가 약정대로인지 건별로 검증.</p><span class="arrow">살펴보기 →</span></a>
+      <a class="card" href="sangjo/"><h3>환급지킴이</h3><p>상조 해약환급금을 공정위 고시 산식으로 검산하고 내용증명 초안까지.</p><span class="arrow">살펴보기 →</span></a>
+      <a class="card" href="aedo/"><h3>이후에</h3><p>가족을 떠나보낸 뒤 90일의 행정을 하나씩 안내.</p><span class="arrow">살펴보기 →</span></a>
+      <a class="card" href="jasan/"><h3>유언이후</h3><p>고인의 통장·보험·구독, 해지·환급·승계할 항목을 정리.</p><span class="arrow">살펴보기 →</span></a>
+    </div>
+  </div>
+  <footer style="margin-top:48px"><div class="wrap">서비스 공장 · 검증용 랜딩</div></footer>
+</body>
+</html>

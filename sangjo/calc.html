@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>환급지킴이 — 상조 해약환급금 검산</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+  <link rel="stylesheet" href="../shared/style.css" />
+  <style>
+    :root { --accent: #e8913a; --accent-soft: rgba(232,145,58,0.15); }
+    .calc { max-width: 560px; }
+    .field { margin: 18px 0; }
+    .field label { display:block; font-weight:700; margin-bottom:6px; }
+    .field input, .field select { width:100%; padding:12px 14px; border:1px solid var(--line); border-radius:10px; font-size:16px; background:var(--surface); color:var(--text); }
+    .field .hint { color:var(--muted); font-size:13px; margin-top:6px; }
+    .calc fieldset { border:0; padding:0; margin:0; }
+    .calc button, .notice button { width:100%; padding:14px; font-size:17px; font-weight:800; border:0; border-radius:12px; background:var(--accent); color:#fff; cursor:pointer; margin-top:8px; }
+    .result { margin-top:28px; padding:22px; border:1px solid var(--line); border-radius:14px; background:var(--surface); display:none; }
+    .result.show { display:block; }
+    .result .big { font-size:30px; font-weight:900; }
+    .result .row { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--line); }
+    .result .row:last-child { border-bottom:0; }
+    .result .muted { color: var(--muted); }
+    .under { color:#c0392b; }
+    .errs { color:#c0392b; margin-top:14px; }
+    .notice { margin-top:22px; }
+    .notice h2 { font-size:18px; margin-bottom:6px; }
+    .notice textarea { width:100%; min-height:320px; margin-top:10px; padding:14px; border:1px solid var(--line); border-radius:10px; font-family:inherit; font-size:14px; line-height:1.7; background:var(--surface); color:var(--text); resize:vertical; }
+    .disclaimer { color:var(--muted); font-size:13px; margin-top:18px; line-height:1.6; }
+  </style>
+</head>
+<body>
+  <header class="hero" style="padding:56px 0 24px">
+    <div class="wrap">
+      <span class="badge">상조 해약환급금 검산</span>
+      <h1 style="font-size:30px">해약환급금,<br /><span class="hl">얼마를 받아야 하는지</span> 검산해 보세요</h1>
+      <p class="sub">공정위 고시 산식으로 해약환급금을 계산해 통보받은 금액과 비교하고, 적게 받았다면 내용증명 초안을 만들어 줍니다. 입력값은 브라우저 밖으로 나가지 않고 저장하지도 않습니다.</p>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <form class="calc" id="calc-form">
+      <div class="field">
+        <label for="productType">상품 유형</label>
+        <select id="productType" name="productType">
+          <option value="regular">정기형 (1년 이상 매월 같은 금액 납입)</option>
+          <option value="irregular">부정기형 (그 밖의 납입 방식)</option>
+        </select>
+      </div>
+      <fieldset data-type="regular">
+      <div class="field">
+        <label for="perPayment">1회 납입금 (원)</label>
+        <input id="perPayment" name="perPayment" type="number" min="0" inputmode="numeric" placeholder="예: 30000" required />
+      </div>
+      <div class="field">
+        <label for="totalRounds">만기 납입 횟수 (회)</label>
+        <input id="totalRounds" name="totalRounds" type="number" min="1" inputmode="numeric" placeholder="예: 120" required />
+      </div>
+      <div class="field">
+        <label for="currentRound">현재 납입 회차 (회)</label>
+        <input id="currentRound" name="currentRound" type="number" min="1" inputmode="numeric" placeholder="예: 60" required />
+      </div>
+      </fieldset>
+      <fieldset data-type="irregular" hidden disabled>
+      <div class="field">
+        <label for="totalContract">총계약대금 (원)</label>
+        <input id="totalContract" name="totalContract" type="number" min="0" inputmode="numeric" placeholder="예: 4000000" required />
+        <p class="hint">장례·여행 등 서비스를 받은 뒤에 내기로 한 돈이 있으면 빼고 적으세요.</p>
+      </div>
+      <div class="field">
+        <label for="paidTotal">지금까지 낸 금액 (원)</label>
+        <input id="paidTotal" name="paidTotal" type="number" min="0" inputmode="numeric" placeholder="예: 1000000" required />
+      </div>
+      </fieldset>
+      <div class="field">
+        <label for="actualRefund">실제 통보받은 환급금 (원, 선택)</label>
+        <input id="actualRefund" name="actualRefund" type="number" min="0" inputmode="numeric" placeholder="모르면 비워두세요" />
+      </div>
+      <button type="submit">검산하기</button>
+      <div class="errs" id="errs"></div>
+    </form>
+
+    <div class="result" id="result" aria-live="polite"></div>
+
+    <section class="notice" id="notice" hidden>
+      <h2>내용증명 초안</h2>
+      <p class="muted">밑줄 친 곳을 채워 직접 발송하세요. 회사가 공제 근거를 따로 설명했다면 그 내용부터 확인하세요. 이 초안은 법률 검토를 받지 않은 참고용 문안이며 법률 자문이 아닙니다.</p>
+      <textarea id="notice-text" aria-label="내용증명 초안"></textarea>
+      <button type="button" id="notice-copy">초안 복사하기</button>
+    </section>
+
+    <p class="disclaimer">
+      공정위 「선불식 할부계약의 해제에 따른 해약환급금 산정기준 고시」(제2023-14호) 제4조 산식에 공제 한도(관리비 5%, 모집수당 10%, 각 50만원)를
+      모두 적용한 금액입니다. 2011년 9월 1일 이후 맺은 상조 계약, 2023년 5월 16일 이후 맺은 여행 등 계약에 적용됩니다.
+      약관이 더 유리하면 약관을 따르고, 이미 받은 물품·서비스나 행사 날짜가 정해진 뒤 생긴 손실이 있으면 그만큼 줄어들 수 있습니다.
+      휴업·폐업 같은 회사 사정으로 해제했다면 회사는 위약금을 뗄 수 없어 이 계산과 다릅니다.
+      고시 산식을 옮긴 자동 계산이며 법률 검토를 받지 않았습니다. 산식 검산·서류 작성 보조 도구로, 법률 자문이 아니고 법률 대리도 하지 않습니다.
+      · <a href="./">← 환급지킴이 소개</a>
+    </p>
+  </div>
+
+  <script type="module">
+    import { computeRefund } from './refund.js';
+    import { buildNotice } from './notice.js';
+    const won = (n) => n.toLocaleString('ko-KR') + '원';
+    const form = document.getElementById('calc-form');
+    const resultEl = document.getElementById('result');
+    const errsEl = document.getElementById('errs');
+    const typeEl = document.getElementById('productType');
+    const noticeEl = document.getElementById('notice');
+    const noticeText = document.getElementById('notice-text');
+    const copyBtn = document.getElementById('notice-copy');
+
+    function showFields() {
+      form.querySelectorAll('fieldset').forEach((f) => {
+        f.hidden = f.dataset.type !== typeEl.value;
+        f.disabled = f.hidden;
+      });
+    }
+    typeEl.addEventListener('change', showFields);
+    showFields();
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(noticeText.value);
+        copyBtn.textContent = '복사했습니다';
+      } catch {
+        noticeText.select();
+        copyBtn.textContent = '복사하지 못했습니다. 선택된 글을 직접 복사해 주세요';
+      }
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      errsEl.textContent = '';
+      const data = Object.fromEntries(new FormData(form).entries());
+      const r = computeRefund(data);
+      if (!r.ok) {
+        errsEl.textContent = r.errors.join(' ');
+        resultEl.classList.remove('show');
+        noticeEl.hidden = true;
+        return;
+      }
+      let diff = '';
+      if (r.shortfall !== undefined) {
+        diff = r.underpaid
+          ? `<div class="row"><span>고시 기준보다 적은 금액</span><strong class="under">${won(r.shortfall)}</strong></div>`
+          : `<div class="row"><span>비교</span><strong>고시 기준 이상입니다</strong></div>`;
+      }
+      const capNote = r.capped ? `<div class="muted" style="font-size:13px;margin-top:6px">※ 낸 금액이 총계약대금보다 많아 총계약대금 기준으로 계산했습니다.</div>` : '';
+      resultEl.innerHTML = `
+        <div class="muted">고시 기준 해약환급금</div>
+        <div class="big">${won(r.expectedRefund)}</div>
+        <div class="muted" style="margin:4px 0 16px">환급률 ${r.refundRate}%</div>
+        <div class="row"><span>납입금 누계</span><span>${won(r.paidTotal)}</span></div>
+        <div class="row"><span>관리비 공제</span><span>− ${won(r.deductions.management)}</span></div>
+        <div class="row"><span>모집수당 공제</span><span>− ${won(r.deductions.commission)}</span></div>
+        ${r.actualRefund !== undefined ? `<div class="row"><span>실제 받은 금액</span><span>${won(r.actualRefund)}</span></div>` : ''}
+        ${diff}
+        ${capNote}`;
+      resultEl.classList.add('show');
+      noticeEl.hidden = !r.underpaid;
+      if (r.underpaid) {
+        noticeText.value = buildNotice(r);
+        copyBtn.textContent = '초안 복사하기';
+      }
+    });
+  </script>
+</body>
+</html>

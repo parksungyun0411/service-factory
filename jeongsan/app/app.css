@@ -1,0 +1,20 @@
+.step-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin: 16px 0; }
+.step-title { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
+.dropzone { border: 2px dashed var(--line); border-radius: var(--radius); padding: 40px 20px; text-align: center; color: var(--muted); cursor: pointer; }
+.dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+.msg { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.msg.error { color: #d8453a; }
+#mapping-fields label, #step-config label { display: block; margin: 10px 0; font-size: 14px; }
+#mapping-fields select, #step-config input { margin-left: 8px; padding: 6px 8px; }
+.step-panel button { padding: 12px 20px; border: 0; border-radius: 12px; background: var(--accent); color: #0b1a12; font: inherit; font-weight: 700; cursor: pointer; }
+.step-panel button:disabled { opacity: .5; cursor: default; }
+.actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
+table.flags { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+table.flags th, table.flags td { border: 1px solid var(--line); padding: 6px 8px; text-align: right; }
+table.flags th:first-child, table.flags td:first-child,
+table.flags th:nth-child(2), table.flags td:nth-child(2),
+table.flags th:last-child, table.flags td:last-child { text-align: left; }
+table.flags td:nth-child(3) { white-space: nowrap; }
+#result-table { overflow-x: auto; }
+.summary-num { font-size: 24px; font-weight: 800; color: var(--accent); }
+@media print { .step-panel:not(#step-result), .actions, .hero, footer a { display: none; } }

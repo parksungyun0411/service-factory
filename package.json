@@ -1,0 +1,7 @@
+{
+  "name": "service-factory",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js sangjo/*.test.js jasan/app/*.test.js jeongsan/app/tests/*.test.js"
+  }
+}

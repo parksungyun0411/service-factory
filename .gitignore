@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+.omc/
+.wrangler/
+.dev.vars
+docs/research/

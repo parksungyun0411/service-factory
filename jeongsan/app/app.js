@@ -1,0 +1,134 @@
+import { readWorkbook } from './parse.js';
+import { autoDetectColumns, normalizeRows } from './mapping.js';
+import { runAllChecks } from './rules.js';
+import { toCSV, renderReportHTML, settlementPeriod, uncheckedNote, formatWon, TYPE_LABELS } from './report.js';
+
+const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+
+const FIELDS = [
+  { key: 'orderId', label: '주문번호', required: false },
+  { key: 'date', label: '날짜', required: false },
+  { key: 'orderAmount', label: '주문액', required: true },
+  { key: 'commission', label: '차감 수수료', required: true },
+  { key: 'deposit', label: '실입금액', required: false },
+  { key: 'discountBefore', label: '할인 전 금액(선택)', required: false },
+  { key: 'discountAfter', label: '할인 후 금액(선택)', required: false },
+];
+
+const state = { headers: [], rows: [], mapping: {}, lastResult: null, period: '', fileName: '' };
+
+const $ = (id) => document.getElementById(id);
+function show(step) { $(`step-${step}`).hidden = false; }
+function setMsg(id, text, isError) { const el = $(id); el.textContent = text; el.classList.toggle('error', !!isError); }
+
+// --- 업로드 ---
+const drop = $('drop');
+const fileInput = $('file-input');
+drop.addEventListener('click', () => fileInput.click());
+['dragover', 'dragleave', 'drop'].forEach((ev) =>
+  drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.toggle('drag', ev === 'dragover'); }));
+drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
+fileInput.addEventListener('change', () => { const f = fileInput.files[0]; if (f) handleFile(f); });
+
+async function handleFile(file) {
+  state.fileName = file.name;
+  try {
+    const buf = await file.arrayBuffer();
+    const { headers, rows } = readWorkbook(buf);
+    if (!rows.length) { setMsg('upload-msg', '빈 파일이거나 읽을 행이 없습니다.', true); return; }
+    state.headers = headers;
+    state.rows = rows;
+    state.lastResult = null;
+    $('step-result').hidden = true;
+    setMsg('upload-msg', `${rows.length}행 / ${headers.length}열을 읽었습니다.`, false);
+    state.mapping = autoDetectColumns(headers);
+    renderMapping();
+    show('mapping'); show('config');
+    validateMapping();
+  } catch (err) {
+    setMsg('upload-msg', `파일을 읽지 못했습니다: ${err.message}`, true);
+  }
+}
+
+// --- 매핑 ---
+function renderMapping() {
+  const container = $('mapping-fields');
+  container.innerHTML = '';
+  for (const field of FIELDS) {
+    const label = document.createElement('label');
+    label.textContent = `${field.label}${field.required ? ' *' : ''}: `;
+    const select = document.createElement('select');
+    select.dataset.field = field.key;
+    select.appendChild(new Option('(없음)', ''));
+    for (const h of state.headers) {
+      const opt = new Option(h, h);
+      if (state.mapping[field.key] === h) opt.selected = true;
+      select.appendChild(opt);
+    }
+    select.addEventListener('change', () => { state.mapping[field.key] = select.value || null; validateMapping(); });
+    label.appendChild(select);
+    container.appendChild(label);
+  }
+}
+
+function validateMapping() {
+  const missing = FIELDS.filter((f) => f.required && !state.mapping[f.key]).map((f) => f.label);
+  const ok = missing.length === 0;
+  $('run-btn').disabled = !ok;
+  setMsg('config-msg', ok ? '' : `필수 컬럼 미지정: ${missing.join(', ')}`, !ok);
+  return ok;
+}
+
+// --- 분석 ---
+$('run-btn').addEventListener('click', () => {
+  if (!validateMapping()) return;
+  const agreedRatePct = Number($('cfg-rate').value);
+  if (!(agreedRatePct > 0)) { setMsg('config-msg', '약정 수수료율을 입력해 주세요.', true); return; }
+  const config = {
+    agreedRatePct,
+    otherFixedFee: Number($('cfg-fixed').value) || 0,
+    toleranceWon: Number($('cfg-tol').value) || 0,
+  };
+  const records = normalizeRows(state.rows, state.mapping);
+  const result = runAllChecks(records, config);
+  state.lastResult = result;
+  state.period = settlementPeriod(records);
+  renderResult(result);
+  show('result');
+  $('step-result').scrollIntoView({ behavior: 'smooth' });
+});
+
+function renderResult(result) {
+  const { summary, flags } = result;
+  $('summary').innerHTML = `<p><span class="summary-num">${summary.totalSuspectWon.toLocaleString()}원</span> · 의심 ${summary.count}건</p>
+    <p class="msg">과다 수수료 ${summary.byType.excess_commission ?? 0} · 정산액 불일치 ${summary.byType.settlement_mismatch ?? 0} · 미정산 ${summary.byType.unsettled ?? 0} · 중복 차감 ${summary.byType.duplicate ?? 0}</p>
+    <p class="msg">${uncheckedNote(summary)}</p>`;
+  if (!flags.length) { $('result-table').innerHTML = '<p class="msg">의심 건이 없습니다.</p>'; return; }
+  const body = flags.map((f) => `<tr><td>${escHtml(TYPE_LABELS[f.type])}</td><td>${escHtml(f.orderId)}</td><td>${escHtml(f.date)}</td>
+    <td>${formatWon(f.orderAmount)}</td><td>${formatWon(f.expected)}</td>
+    <td>${formatWon(f.actual)}</td><td>${formatWon(f.diff)}</td><td>${escHtml(f.reason)}</td></tr>`).join('');
+  $('result-table').innerHTML = `<table class="flags"><thead><tr><th>유형</th><th>주문번호</th><th>날짜</th><th>주문액</th><th>기대값</th><th>실제값</th><th>차액</th><th>사유</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+
+// --- 출력 ---
+$('print-btn').addEventListener('click', () => {
+  if (!state.lastResult) return;
+  const html = renderReportHTML(state.lastResult, { fileName: state.fileName, period: state.period, generatedAt: new Date().toLocaleDateString('ko-KR') });
+  const w = window.open('', '_blank');
+  if (!w) { alert('팝업이 차단되었습니다. 팝업을 허용해 주세요.'); return; }
+  w.document.write(html);
+  w.document.close();
+  w.focus();
+  w.print();
+});
+
+$('csv-btn').addEventListener('click', () => {
+  if (!state.lastResult) return;
+  const csv = '﻿' + toCSV(state.lastResult.flags); // BOM for Excel 한글
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = '정산_의심건.csv';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+});

@@ -1,0 +1,54 @@
+export function parseNumber(value) {
+  if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+  if (value == null) return null;
+  const cleaned = String(value).replace(/[₩,\s]/g, '');
+  if (cleaned === '' || cleaned === '-') return null;
+  const n = Number(cleaned);
+  return Number.isFinite(n) ? n : null;
+}
+
+const FIELD_KEYWORDS = {
+  orderId: ['주문번호', '주문no', '주문아이디', 'order'],
+  date: ['결제일', '주문일', '거래일', '일자', '날짜', 'date'],
+  orderAmount: ['주문금액', '주문액', '결제금액', '판매금액', '매출'],
+  commission: ['중개수수료', '수수료', '차감', 'commission', 'fee'],
+  deposit: ['정산금액', '실입금', '입금액', '지급액', '정산액'],
+  discountBefore: ['할인전', '할인 전'],
+  discountAfter: ['할인후', '할인 후'],
+};
+
+function normalizeHeader(h) {
+  return String(h).toLowerCase().replace(/\s/g, '');
+}
+
+export function autoDetectColumns(headers) {
+  const norm = headers.map((h) => ({ raw: h, key: normalizeHeader(h) }));
+  const mapping = {};
+  for (const [field, keywords] of Object.entries(FIELD_KEYWORDS)) {
+    const hit = norm.find((h) => keywords.some((kw) => h.key.includes(normalizeHeader(kw))));
+    mapping[field] = hit ? hit.raw : null;
+  }
+  return mapping;
+}
+
+const NUMERIC_FIELDS = ['orderAmount', 'commission', 'deposit', 'discountBefore', 'discountAfter'];
+const TEXT_FIELDS = ['orderId', 'date'];
+
+// 비어 있지 않은데 숫자로 읽지 못한 칸은 unreadable에 모아 두고 '확인 필요'로 알린다
+export function normalizeRows(rawRows, mapping) {
+  return rawRows.map((row, rawIndex) => {
+    const rec = { rawIndex, unreadable: [] };
+    for (const field of TEXT_FIELDS) {
+      const col = mapping[field];
+      const value = col != null ? row[col] : null;
+      rec[field] = value instanceof Date ? value.toISOString().slice(0, 10) : String(value ?? '').trim();
+    }
+    for (const field of NUMERIC_FIELDS) {
+      const col = mapping[field];
+      rec[field] = col != null ? parseNumber(row[col]) : null;
+      const text = col != null ? String(row[col] ?? '').trim() : '';
+      if (rec[field] == null && text !== '' && text !== '-') rec.unreadable.push(`${col} "${text}"`);
+    }
+    return rec;
+  });
+}

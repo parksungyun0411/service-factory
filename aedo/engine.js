@@ -1,0 +1,71 @@
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.AedoEngine = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  var DAY_MS = 24 * 60 * 60 * 1000;
+
+  function parseDate(str) {
+    var p = String(str).split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+
+  function atMidnight(d) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+
+  function daysBetween(a, b) {
+    return Math.round((atMidnight(b).getTime() - atMidnight(a).getTime()) / DAY_MS);
+  }
+
+  function lastDayOfMonth(year, month) {
+    return new Date(year, month + 1, 0).getDate();
+  }
+
+  // 민법 제157조(초일 불산입)·제160조(역에 의한 계산): N개월 뒤 같은 날에 만료하고,
+  // 그 달에 같은 날이 없거나 사망일이 그 달 말일이면 N개월 뒤 달의 말일에 만료한다.
+  // fromMonthEnd 는 '사망일이 속한 달의 말일부터 N개월' 기한이다.
+  // 제161조(말일이 토요일·공휴일이면 다음 날 만료)는 반영하지 않아 실제 기한보다 이를 수 있다.
+  function deadlineDate(deathDate, months, fromMonthEnd) {
+    var y = deathDate.getFullYear(), m = deathDate.getMonth(), d = deathDate.getDate();
+    var last = lastDayOfMonth(y, m + months);
+    var day = fromMonthEnd || d === lastDayOfMonth(y, m) ? last : Math.min(d, last);
+    return new Date(y, m + months, day);
+  }
+
+  function ddayFrom(today, deadline) {
+    return daysBetween(today, deadline);
+  }
+
+  function isValidDate(d) {
+    return d instanceof Date && !isNaN(d.getTime());
+  }
+
+  function compareItems(a, b) {
+    var ad = a.dday == null ? Infinity : a.dday;
+    var bd = b.dday == null ? Infinity : b.dday;
+    if (ad !== bd) return ad - bd;
+    var as = a.severity === 'high' ? 0 : 1;
+    var bs = b.severity === 'high' ? 0 : 1;
+    return as - bs;
+  }
+
+  function buildTimeline(situation, tasks, today) {
+    var deathDate = parseDate(situation.deathDate);
+    return tasks
+      .filter(function (t) { return t.appliesIf(situation); })
+      .map(function (t) {
+        var dd = t.deadlineMonths == null
+          ? null
+          : ddayFrom(today, deadlineDate(deathDate, t.deadlineMonths, t.deadlineFromMonthEnd));
+        return {
+          id: t.id, title: t.title, what: t.what, where: t.where,
+          documents: t.documents, source: t.source, severity: t.severity,
+          deadlineLabel: t.deadlineLabel, deadlineMonths: t.deadlineMonths,
+          dday: dd, overdue: dd != null && dd < 0
+        };
+      })
+      .sort(compareItems);
+  }
+
+  return { parseDate: parseDate, isValidDate: isValidDate, daysBetween: daysBetween, deadlineDate: deadlineDate, ddayFrom: ddayFrom, compareItems: compareItems, buildTimeline: buildTimeline };
+});

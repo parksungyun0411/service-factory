@@ -1,0 +1,51 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { toCSV, renderReportHTML, settlementPeriod, TYPE_LABELS } from '../report.js';
+
+const flags = [
+  { type: 'excess_commission', orderId: 'A2', date: '2026-01-02', orderAmount: 10000, expected: 1000, actual: 1500, diff: 500, reason: '과다 차감, "주의"' },
+];
+
+test('toCSV: 헤더 + 행, 콤마/따옴표 이스케이프', () => {
+  const csv = toCSV(flags);
+  const lines = csv.trim().split('\n');
+  assert.equal(lines[0], '유형,주문번호,날짜,주문액,기대값,실제값,차액,사유');
+  assert.ok(lines[1].includes('과다 수수료'));
+  assert.ok(lines[1].includes('A2'));
+  assert.ok(lines[1].includes('"과다 차감, ""주의"""'));
+});
+
+test('renderReportHTML: 요약 금액과 고지가 포함된다', () => {
+  const result = { flags, summary: { count: 1, totalSuspectWon: 500, byType: { excess_commission: 1, settlement_mismatch: 0, unsettled: 0, duplicate: 0 } } };
+  const html = renderReportHTML(result, { fileName: '정산.xlsx', generatedAt: '2026-06-22' });
+  assert.ok(html.includes('500'));
+  assert.ok(html.includes('A2'));
+  assert.ok(html.includes('법률 대리를 하지 않습니다'));
+  assert.equal(TYPE_LABELS.unsettled, '미정산');
+});
+
+test('renderReportHTML: XSS 방지 - 동적 값이 HTML-escaped된다', () => {
+  const xssFlags = [
+    { type: 'excess_commission', orderId: '<script>', date: '2026-01-02', orderAmount: 10000, expected: 1000, actual: 1500, diff: 500, reason: '& test' },
+  ];
+  const result = { flags: xssFlags, summary: { count: 1, totalSuspectWon: 0, byType: { excess_commission: 1, settlement_mismatch: 0, unsettled: 0, duplicate: 0 } } };
+  const html = renderReportHTML(result, { fileName: '정산.xlsx', generatedAt: '2026-06-22' });
+  assert.ok(!html.includes('<script>'));
+  assert.ok(html.includes('&lt;script&gt;'));
+  assert.ok(html.includes('&amp; test'));
+});
+
+test('settlementPeriod: 표기가 달라도 가장 이른 날과 늦은 날을 찾는다', () => {
+  const records = ['2026-01-15', '2026.1.3', '20260120', '2026년 1월 9일', '', '합계'].map((date) => ({ date }));
+  assert.equal(settlementPeriod(records), '2026-01-03 ~ 2026-01-20');
+  assert.equal(settlementPeriod([{ date: '' }]), '');
+});
+
+test('renderReportHTML: 기간과 대조하지 못한 행 수를 적고, 모르는 금액은 0으로 쓰지 않는다', () => {
+  const unread = { type: 'unreadable', orderId: 'U1', date: '', orderAmount: null, expected: null, actual: null, diff: null, reason: '확인' };
+  const summary = { count: 0, totalSuspectWon: 0, byType: { excess_commission: 0, settlement_mismatch: 0, unsettled: 0, duplicate: 0, unreadable: 1 }, blankRows: 2 };
+  const html = renderReportHTML({ flags: [unread], summary }, { fileName: 'a.csv', period: '2026-01-03 ~ 2026-01-20', generatedAt: '2026. 1. 21.' });
+  assert.match(html, /기간: 2026-01-03 ~ 2026-01-20/);
+  assert.match(html, /확인이 필요한 행 1개 · 주문액이나 수수료가 비어 수수료를 대조하지 못한 행 2개/);
+  assert.doesNotMatch(html, /text-align:right">0</);
+});

@@ -104,6 +104,22 @@ test('완료를 체크하면 목록을 다시 그리지 않고 그 카드와 진
   cards.forEach((li, i) => assert.strictEqual(timeline.children[i], li));
 });
 
+test('저장값이 망가져 있으면 버리고 입력 화면부터 시작한다', () => {
+  const situation = { deathDate: '2026-12-01', housing: 'none' };
+  const open = (data) => openApp('2026-12-30', typeof data === 'string' ? data : JSON.stringify(data));
+  const broken = ['{oops', '5', 'null', { situation: 5, completed: [] }, { situation: {}, completed: [] }, { situation },
+    ...[5, 'renounce', {}, null, [null], [5]].map((completed) => ({ situation, completed }))];
+  for (const data of broken) {
+    const app = open(data);
+    assert.strictEqual(app.get('timeline').children.length, 0, JSON.stringify(data));
+    assert.strictEqual(app.get('death-date').value, '', JSON.stringify(data));
+    assert.strictEqual(app.get('intake-section').hidden, false, JSON.stringify(data));
+  }
+  const app = open({ situation, completed: ['renounce'] });
+  assert.strictEqual(app.get('intake-section').hidden, true);
+  assert.match(app.get('progress-text').textContent, /^1 \/ /);
+});
+
 test('화면에 계산 기준과 토요일·공휴일 규정을 적는다', () => {
   const note = read('app.html').match(/<p class="disclaimer" id="basis-note">([\s\S]*?)<\/p>/)[1];
   assert.match(note, /입력한 사망일에 바로 안 것으로/);

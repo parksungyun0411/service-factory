@@ -30,13 +30,18 @@
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
   }
 
+  function isIdList(list) {
+    return Array.isArray(list) && list.every(function (id) { return typeof id === 'string'; });
+  }
+
   function load() {
     if (!canStore) return null;
     try {
       var raw = window.localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       var data = JSON.parse(raw);
-      if (!data || !data.situation) return null;
+      // 저장값의 모양이 어긋나면 모두 버리고 처음 상태로 시작한다
+      if (!data || !data.situation || !isIdList(data.completed)) return null;
       return data;
     } catch (e) { return null; }
   }
@@ -156,7 +161,7 @@
     // 복원된 날짜가 유효하지 않으면(손상·조작된 localStorage) 폼을 그대로 노출
     if (!E.deathDateError(restored.situation.deathDate, new Date())) {
       state.situation = restored.situation;
-      state.completed = new Set(restored.completed || []);
+      state.completed = new Set(restored.completed);
       // 폼 값도 복원해 '입력 수정' 시 이전 값이 보이도록
       document.getElementById('death-date').value = restored.situation.deathDate || '';
       document.getElementById('has-debt').checked = !!restored.situation.hasDebt;

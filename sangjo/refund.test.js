@@ -96,3 +96,25 @@ test('내용증명 초안: 계산 내역과 차액, 유형에 맞는 고시 조�
   assert.ok(irregular.includes('제4조제1항제2호(부정기형)'));
   assert.ok(irregular.includes('차액은 625,000원'));
 });
+
+test('정기형은 만기 12회부터 계산하고, 그보다 짧으면 부정기형을 고르라고 알린다', () => {
+  const r = computeRefund({ perPayment: 30000, totalRounds: 11, currentRound: 3 });
+  assert.equal(r.ok, false);
+  assert.match(r.errors.join(' '), /부정기형/);
+  assert.equal(computeRefund({ perPayment: 30000, totalRounds: 12, currentRound: 3 }).ok, true);
+});
+
+test('총계약대금·낸 금액·환급금이 10억원을 넘으면 입력을 확인하라고 알린다', () => {
+  const over = [
+    { perPayment: 1e21, totalRounds: 120, currentRound: 1 },
+    { productType: 'irregular', totalContract: 1_000_000_001, paidTotal: 1_000_000 },
+    { productType: 'irregular', totalContract: 4_000_000, paidTotal: 1e21 },
+    { perPayment: 30000, totalRounds: 120, currentRound: 60, actualRefund: 1e21 },
+  ];
+  for (const input of over) {
+    const r = computeRefund(input);
+    assert.equal(r.ok, false);
+    assert.match(r.errors.join(' '), /10억원/);
+  }
+  assert.equal(computeRefund({ productType: 'irregular', totalContract: 1_000_000_000, paidTotal: 1_000_000 }).ok, true);
+});

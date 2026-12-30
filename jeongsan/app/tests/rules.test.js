@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkExcessCommission, checkSettlementMismatch, checkUnsettled, checkDuplicateDeduction, runAllChecks } from '../rules.js';
+import { checkExcessCommission, checkSettlementMismatch, checkUnsettled, checkDuplicateDeduction, configError, runAllChecks } from '../rules.js';
 
 const cfg = { agreedRatePct: 10, otherFixedFee: 0, toleranceWon: 0 };
 
@@ -181,4 +181,12 @@ test('runAllChecks: 중복으로 잡힌 행의 과다분은 총 의심 금액에
   const { summary } = runAllChecks(signedRows(1), cfg68);
   assert.equal(summary.totalSuspectWon, 820 + 1500);
   assert.equal(summary.overlapWon, 820);
+});
+
+test('configError: 수수료율은 0 초과 100 이하, 고정 항목과 허용 오차는 0 이상만 받는다', () => {
+  assert.equal(configError(cfg), '');
+  assert.equal(configError({ agreedRatePct: 100, otherFixedFee: 300, toleranceWon: 10 }), '');
+  for (const agreedRatePct of [0, -1, 100.1, 1000, NaN]) assert.match(configError({ ...cfg, agreedRatePct }), /수수료율/);
+  assert.match(configError({ ...cfg, otherFixedFee: -1 }), /고정 항목/);
+  assert.match(configError({ ...cfg, toleranceWon: -100 }), /허용 오차/);
 });

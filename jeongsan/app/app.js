@@ -1,6 +1,6 @@
 import { readWorkbook } from './parse.js';
 import { autoDetectColumns, normalizeRows } from './mapping.js';
-import { runAllChecks } from './rules.js';
+import { configError, runAllChecks } from './rules.js';
 import { toCSV, renderReportHTML, settlementPeriod, uncheckedNote, formatWon, TYPE_LABELS } from './report.js';
 
 const escHtml = (s) => String(s == null ? '' : s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
@@ -82,13 +82,13 @@ function validateMapping() {
 // --- 분석 ---
 $('run-btn').addEventListener('click', () => {
   if (!validateMapping()) return;
-  const agreedRatePct = Number($('cfg-rate').value);
-  if (!(agreedRatePct > 0)) { setMsg('config-msg', '약정 수수료율을 입력해 주세요.', true); return; }
   const config = {
-    agreedRatePct,
+    agreedRatePct: Number($('cfg-rate').value),
     otherFixedFee: Number($('cfg-fixed').value) || 0,
     toleranceWon: Number($('cfg-tol').value) || 0,
   };
+  const error = configError(config);
+  if (error) { setMsg('config-msg', error, true); return; }
   const records = normalizeRows(state.rows, state.mapping);
   const result = runAllChecks(records, config);
   state.lastResult = result;

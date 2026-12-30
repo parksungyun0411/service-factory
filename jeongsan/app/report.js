@@ -27,8 +27,10 @@ export function uncheckedNote(summary) {
   return notes.join(' · ');
 }
 
+// 정산서에서 온 글자가 엑셀에서 수식으로 실행되지 않게 앞에 작은따옴표를 붙인다. 숫자는 음수여도 그대로 둔다.
 function csvCell(value) {
-  const s = value == null ? '' : String(value);
+  let s = value == null ? '' : String(value);
+  if (typeof value === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 

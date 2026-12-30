@@ -1,4 +1,4 @@
-// 유언이후 — 순수 로직 (브라우저 전역 + Node require 듀얼 동작)
+// 유언이후: 순수 로직 (브라우저 전역 + Node require 듀얼 동작)
 
 const ACTION_PRIORITY = { refund: 0, inherit: 1, cancel: 2, stop: 3 };
 
@@ -17,7 +17,6 @@ function buildTaskList(selections, categories) {
       priority: ACTION_PRIORITY[cat.action],
       categoryId: cat.id,
       categoryLabel: cat.label,
-      icon: cat.icon,
       guide: cat.guide,
       entries: names.map((name) => ({ name }))
     });

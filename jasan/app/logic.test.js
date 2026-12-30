@@ -3,11 +3,11 @@ const assert = require("node:assert");
 const { buildTaskList, ACTION_PRIORITY } = require("./logic.js");
 
 const FIXTURE = [
-  { id: "insurance", label: "보험", icon: "🛡️", action: "refund", actionLabel: "환급 · 청구",
+  { id: "insurance", label: "보험", action: "refund", actionLabel: "환급 · 청구",
     items: ["삼성생명"], allowOther: true, guide: { summary: "s", documents: ["d"], how: "h", caution: "c", contact: "k" } },
-  { id: "bank", label: "은행", icon: "🏦", action: "inherit", actionLabel: "승계",
+  { id: "bank", label: "은행", action: "inherit", actionLabel: "승계",
     items: ["KB국민은행"], allowOther: true, guide: { summary: "s", documents: ["d"], how: "h", caution: "c", contact: "k" } },
-  { id: "card", label: "카드", icon: "💳", action: "cancel", actionLabel: "해지",
+  { id: "card", label: "카드", action: "cancel", actionLabel: "해지",
     items: ["신한카드"], allowOther: true, guide: { summary: "s", documents: ["d"], how: "h", caution: "c", contact: "k" } }
 ];
 

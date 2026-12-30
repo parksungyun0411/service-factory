@@ -1,4 +1,4 @@
-// 공유 대기자 폼 핸들러 — Formspree AJAX 제출
+// 공유 대기자 폼 핸들러: Formspree AJAX 제출
 // 폼 ID는 shared/config.js 에서 <form data-service="..."> 이름으로 찾는다
 document.querySelectorAll('form.cta-form').forEach((form) => {
   const formId = window.SERVICE_CONFIG.formspree[form.dataset.service];
@@ -24,7 +24,7 @@ document.querySelectorAll('form.cta-form').forEach((form) => {
       });
       if (res.ok) {
         form.style.display = 'none';
-        success.textContent = '✅ 등록 완료! 출시되면 가장 먼저 알려드릴게요.';
+        success.textContent = '등록 완료! 출시되면 가장 먼저 알려드릴게요.';
         success.style.display = 'block';
       } else {
         throw new Error('fail');

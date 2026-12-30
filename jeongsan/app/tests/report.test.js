@@ -57,3 +57,12 @@ test('renderReportHTML: 부호를 바꿔 계산한 행과 총액에서 뺀 겹�
   assert.match(html, /수수료가 음수로 적혀 있어 부호를 바꿔 계산한 행 3개/);
   assert.match(html, /중복 차감 금액에 이미 들어 있어 총액에서 뺀 과다 수수료 820원/);
 });
+
+test('toCSV: 수식으로 읽힐 수 있는 글자 칸은 앞에 작은따옴표를 붙이고 음수 금액은 그대로 둔다', () => {
+  const flag = { type: 'excess_commission', date: '', orderAmount: -10000, expected: 0, actual: 0, diff: -500, reason: '' };
+  for (const orderId of ['=1+1', '+1', '-1', '@SUM(A1)', '\t=1']) {
+    assert.equal(toCSV([{ ...flag, orderId }]).split('\n')[1], `과다 수수료,'${orderId},,-10000,0,0,-500,`);
+  }
+  const quoted = toCSV([{ ...flag, orderId: '=HYPERLINK("a","b")' }]).split('\n')[1];
+  assert.ok(quoted.includes(`"'=HYPERLINK(""a"",""b"")"`));
+});

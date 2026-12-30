@@ -1,4 +1,4 @@
-// 법규나라 점검 도구 — 프론트 핸들러
+// 법규나라 점검 도구: 프론트 핸들러
 (function () {
   const form = document.querySelector('#lawcheck-form');
   if (!form) return;
@@ -17,12 +17,12 @@
   function renderResult(data) {
     const disclaimer = `<p class="lc-disclaimer">${esc(data.disclaimer || '법률 자문이 아닌 위험 점검 보조 도구입니다.')}</p>`;
     if (!data.findings || data.findings.length === 0) {
-      show(`<div class="lc-empty">✅ 규칙셋 기준 위험 신호가 발견되지 않았습니다.</div>${disclaimer}`);
+      show(`<div class="lc-empty">규칙에 걸린 표현이 없습니다. 안전하다는 뜻은 아닙니다.</div>${disclaimer}`);
       return;
     }
     const cards = data.findings.map((f) => `
       <div class="lc-card lc-${f.severity === 'red' ? 'red' : 'yellow'}">
-        <div class="lc-excerpt">${f.severity === 'red' ? '🔴' : '🟡'} "${esc(f.excerpt)}"</div>
+        <div class="lc-excerpt">${f.severity === 'red' ? '위험' : '주의'} · "${esc(f.excerpt)}"</div>
         <div class="lc-basis">${esc(f.basis)} · ${esc(f.category)}</div>
         <div class="lc-why">${esc(f.explanation)}</div>
         ${f.suggestion ? `<div class="lc-suggest">대안: ${esc(f.suggestion)}</div>` : ''}
@@ -34,8 +34,8 @@
   const localNote = `지금은 AI 점검 서버가 연결돼 있지 않아, 규칙 ${rules.length}개의 표현이 글자 그대로 들어 있는지만 이 브라우저 안에서 찾습니다. 비슷하게 바꿔 쓴 표현이나 앞뒤 맥락은 보지 못하고 대안도 제안하지 않습니다.`;
   const squeeze = (s) => s.replace(/\s/g, '');
   function findPhrases(text) {
-    const copy = squeeze(text);
-    return rules.filter((r) => copy.includes(squeeze(r.phrase))).map((r) => ({
+    const found = (r) => squeeze(r.except ? text.replace(r.except, ' ') : text).includes(squeeze(r.phrase));
+    return rules.filter(found).map((r) => ({
       excerpt: r.phrase, severity: 'yellow', basis: r.basis, category: r.category, explanation: r.why,
     }));
   }

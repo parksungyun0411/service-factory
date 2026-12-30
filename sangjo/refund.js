@@ -10,6 +10,8 @@ const ADMIN_RATE = 0.05;
 const ADMIN_CAP = 500000;
 const COMMISSION_RATE = 0.10;
 const COMMISSION_CAP = 500000;
+const REGULAR_MIN_ROUNDS = 12; // 정기형은 1년 이상 매월 같은 금액을 내는 계약
+const MAX_WON = 1_000_000_000; // 0을 더 붙인 입력을 거르려고 정한 상한. 고시에 있는 값은 아니다
 
 // 입력을 두 유형이 함께 쓰는 { totalContract, paidTotal } 로 바꾼다.
 // 정기형은 매월 같은 금액을 내므로 납입 월수 비율과 납입금 비율이 같다.
@@ -27,12 +29,16 @@ function readContract(input) {
   const currentRound = Number(input.currentRound);
   if (!(perPayment > 0)) errors.push('1회 납입금은 0보다 커야 합니다.');
   if (!(totalRounds > 0)) errors.push('만기 납입 횟수는 0보다 커야 합니다.');
+  else if (totalRounds < REGULAR_MIN_ROUNDS) errors.push('만기 납입 횟수가 12회보다 적으면 정기형이 아닙니다. 상품 유형에서 부정기형을 골라 주세요.');
   if (!(currentRound > 0)) errors.push('현재 납입 회차는 0보다 커야 합니다.');
   return { errors, totalContract: perPayment * totalRounds, paid: perPayment * currentRound };
 }
 
 export function computeRefund(input) {
   const { errors, totalContract, paid } = readContract(input);
+  if (Math.max(totalContract, paid) > MAX_WON || Number(input.actualRefund) > MAX_WON) {
+    errors.push('10억원을 넘는 금액은 계산하지 않습니다. 입력한 금액을 확인해 주세요.');
+  }
   if (errors.length) return { ok: false, errors };
 
   const capped = paid > totalContract;

@@ -40,6 +40,15 @@
     return d instanceof Date && !isNaN(d.getTime());
   }
 
+  // 화면에서 받는 사망일은 민법 시행일(1960-01-01)부터 오늘까지다. 문제가 없으면 빈 문자열을 돌려준다.
+  function deathDateError(str, today) {
+    var death = parseDate(str);
+    if (!isValidDate(death)) return '날짜 형식을 확인해 주세요.';
+    if (String(str) < '1960-01-01') return '1960년 1월 1일 이후의 사망일만 계산할 수 있습니다. 날짜를 확인해 주세요.';
+    if (daysBetween(death, today) < 0) return '사망일이 미래로 설정되어 있습니다. 날짜를 확인해 주세요.';
+    return '';
+  }
+
   function compareItems(a, b) {
     var ad = a.dday == null ? Infinity : a.dday;
     var bd = b.dday == null ? Infinity : b.dday;
@@ -61,11 +70,12 @@
           id: t.id, title: t.title, what: t.what, where: t.where,
           documents: t.documents, source: t.source, severity: t.severity,
           deadlineLabel: t.deadlineLabel, deadlineMonths: t.deadlineMonths,
+          deadlineFromKnowing: t.deadlineFromKnowing, caution: t.caution,
           dday: dd, overdue: dd != null && dd < 0
         };
       })
       .sort(compareItems);
   }
 
-  return { parseDate: parseDate, isValidDate: isValidDate, daysBetween: daysBetween, deadlineDate: deadlineDate, ddayFrom: ddayFrom, compareItems: compareItems, buildTimeline: buildTimeline };
+  return { parseDate: parseDate, isValidDate: isValidDate, deathDateError: deathDateError, daysBetween: daysBetween, deadlineDate: deadlineDate, ddayFrom: ddayFrom, compareItems: compareItems, buildTimeline: buildTimeline };
 });

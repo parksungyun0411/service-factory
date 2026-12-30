@@ -109,8 +109,24 @@ test('Worker 주소가 없으면 규칙셋 표현만 브라우저에서 찾고 �
   assert.match(l.result.innerHTML, /법률 자문이 아닌/);
   l.textarea.value = '촉촉한 수분 크림';
   await submit(l.form);
-  assert.match(l.result.innerHTML, /발견되지 않았습니다/);
+  assert.match(l.result.innerHTML, /규칙에 걸린 표현이 없습니다. 안전하다는 뜻은 아닙니다/);
   assert.match(l.result.innerHTML, /글자 그대로/);
+});
+
+test("심심하다는 뜻의 '무료함'은 '무료' 규칙에 걸리지 않는다", async () => {
+  const { RULESET } = await import('../worker/src/rules.js');
+  const l = lawcheck('', undefined, RULESET);
+  const hits = async (text) => {
+    l.textarea.value = text;
+    await submit(l.form);
+    return (l.result.innerHTML.match(/class="lc-card/g) || []).length;
+  };
+  for (const text of ['무료함을 달래는 책', '무료한 오후에 읽기 좋은 책', '주말이 무료하다면']) {
+    assert.strictEqual(await hits(text), 0, text);
+  }
+  for (const text of ['배송비 무료', '무료 한정 수량', '무료한정', '무료 함께 체험', '무료 하루 체험', '무료함을 달랠 무료 체험']) {
+    assert.strictEqual(await hits(text), 1, text);
+  }
 });
 
 test('Worker 주소도 규칙셋도 없으면 점검 입력을 막고 안내한다', () => {
@@ -167,6 +183,18 @@ test('법규나라 소개에 적은 규칙 수는 규칙셋과 같고, 수정 �
 
 test('허브는 폼을 연결하지 않은 동안 대기자 등록을 권하지 않는다', () => {
   assert.doesNotMatch(read('index.html'), /대기자|수요를 재고 있는/);
+});
+
+test('허브 첫 화면도 결과가 자문이 아니라고 알린다', () => {
+  assert.match(read('index.html'), /법률·세무 검토를 받지 않았고.*자문이 아닙니다/);
+});
+
+test('화면에 나오는 파일에는 줄표와 이모지를 쓰지 않는다', () => {
+  const dirs = ['.', 'aedo', 'jasan', 'jasan/app', 'jeongsan', 'jeongsan/app', 'lawcheck', 'sangjo', 'shared', 'worker/src'];
+  const files = dirs.flatMap((dir) => fs.readdirSync(path.join(ROOT, dir))
+    .filter((name) => /\.(html|js)$/.test(name) && !name.endsWith('.test.js')).map((name) => path.join(dir, name)));
+  assert.ok(files.length > 20);
+  for (const file of files) assert.doesNotMatch(read(file), /—|(?!↗)\p{Extended_Pictographic}/u, file);
 });
 
 test('모든 페이지가 파비콘을 가리키고 그 파일이 있다', () => {

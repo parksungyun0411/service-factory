@@ -1,3 +1,11 @@
+// 약정 입력값이 계산할 수 있는 범위인지 본다. 문제가 없으면 빈 문자열을 돌려준다.
+export function configError({ agreedRatePct, otherFixedFee, toleranceWon }) {
+  if (!(agreedRatePct > 0 && agreedRatePct <= 100)) return '약정 수수료율을 0보다 크고 100 이하인 값으로 입력해 주세요.';
+  if (!(otherFixedFee >= 0)) return '건당 기타 고정 항목은 0원 이상으로 입력해 주세요.';
+  if (!(toleranceWon >= 0)) return '허용 오차는 0원 이상으로 입력해 주세요.';
+  return '';
+}
+
 // 할인 전·후 금액이 둘 다 있으면 수수료를 어느 금액에 매겼는지 함께 알린다
 function discountBasis(r, config) {
   if (r.discountBefore == null || r.discountAfter == null || r.discountBefore === r.discountAfter) return '';
@@ -74,7 +82,7 @@ export function checkUnsettled(records, config) {
       expected,
       actual,
       diff: expected - actual,
-      reason: `주문액 ${r.orderAmount.toLocaleString()}원이나 실입금이 ${r.deposit == null ? '비어 있음' : '0원'} — 미정산 의심`,
+      reason: `주문액 ${r.orderAmount.toLocaleString()}원이나 실입금이 ${r.deposit == null ? '비어 있음' : '0원'}(미정산 의심)`,
     });
   }
   return flags;

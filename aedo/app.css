@@ -1,4 +1,5 @@
 .disclaimer { color: var(--muted); font-size: 13px; margin-top: 10px; }
+#basis-note { margin-bottom: 16px; }
 #storage-warning { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; color: var(--muted); font-size: 14px; margin: 16px 0; }
 
 .intake { display: grid; gap: 18px; max-width: 520px; }

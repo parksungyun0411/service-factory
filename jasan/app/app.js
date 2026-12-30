@@ -1,4 +1,4 @@
-// 유언이후 앱 — DOM 글루. data.js/logic.js의 전역을 소비.
+// 유언이후 앱: DOM 글루. data.js/logic.js의 전역을 소비.
 (function () {
   if (typeof CATEGORIES === "undefined") return;
 
@@ -60,10 +60,10 @@
       const block = document.createElement("div");
       block.className = "cat-block";
       block.innerHTML =
-        `<h3>${cat.icon} ${escapeHtml(cat.label)} <span class="badge-action ${cat.action}">${escapeHtml(cat.actionLabel)}</span></h3>` +
+        `<h3>${escapeHtml(cat.label)} <span class="badge-action ${cat.action}">${escapeHtml(cat.actionLabel)}</span></h3>` +
         `<div class="chk-grid">${checks}</div>` +
         (cat.allowOther
-          ? `<input class="other-input" data-cat="${cat.id}" placeholder="기타 (쉼표로 구분 — 예: 새마을금고, OO저축은행)" value="${otherVal}"/>`
+          ? `<input class="other-input" data-cat="${cat.id}" placeholder="기타 (쉼표로 구분. 예: 새마을금고, OO저축은행)" value="${otherVal}"/>`
           : "");
       catList.appendChild(block);
     });
@@ -118,7 +118,7 @@
       }).join("");
       const section = document.createElement("section");
       section.className = "task-group";
-      section.innerHTML = `<h2 class="group-title ${g.action}">${g.icon} ${escapeHtml(g.actionLabel)} · ${escapeHtml(g.categoryLabel)}</h2>${cards}`;
+      section.innerHTML = `<h2 class="group-title ${g.action}">${escapeHtml(g.actionLabel)} · ${escapeHtml(g.categoryLabel)}</h2>${cards}`;
       taskList.appendChild(section);
     });
     progress.textContent = total ? `${completed} / ${total} 완료` : "선택한 항목이 없습니다";

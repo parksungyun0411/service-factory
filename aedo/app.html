@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>이후에 — 사별 후 행정 동행</title>
+  <title>이후에 | 사별 후 행정 동행</title>
   <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
   <link rel="stylesheet" href="../shared/style.css" />
@@ -16,7 +16,7 @@
       <span class="badge">사별 후 행정 동행</span>
       <h1 style="font-size:30px">내 케이스 맞춤 <span class="hl">행정 타임라인</span></h1>
       <p class="sub">상황 몇 가지만 입력하면, 기한 순으로 정리된 할 일 목록을 만들어 드립니다. <strong>입력한 내용은 이 브라우저에만 저장되며 서버로 전송되지 않습니다.</strong></p>
-      <p class="disclaimer">※ 정보 제공용 자동 계산이며 법률 검토를 받지 않았고 법률 자문·대리가 아닙니다. 기한은 2026년 12월 29일에 확인한 내용이니 각 항목의 출처에서 바뀐 점이 없는지 함께 확인하세요.</p>
+      <p class="disclaimer">※ 정보 제공용 자동 계산이며 법률 검토를 받지 않았고 법률 자문·대리가 아닙니다. 기한은 2026년 12월 29일과 30일에 확인한 내용이니 각 항목의 출처에서 바뀐 점이 없는지 함께 확인하세요.</p>
     </div>
   </header>
 
@@ -27,7 +27,7 @@
       <form id="intake-form" class="intake">
         <label class="field">
           <span>사망일 <em>*</em></span>
-          <input type="date" id="death-date" required />
+          <input type="date" id="death-date" min="1960-01-01" required />
         </label>
         <label class="field check">
           <input type="checkbox" id="has-debt" />
@@ -60,12 +60,13 @@
           <button id="reset-btn" type="button" class="ghost">처음부터</button>
         </div>
       </div>
+      <p class="disclaimer" id="basis-note">남은 날은 사망 사실과 상속을 입력한 사망일에 바로 안 것으로 보고 셉니다. 사망신고와 상속포기·한정승인은 '안 날'부터 세므로, 더 늦게 알았거나 앞 순위 상속인이 포기해 상속인이 되었다면 기한이 다를 수 있으니 가정법원 등에 확인하세요. 기한의 마지막 날이 토요일이나 공휴일이면 다음 날까지로 늘어나지만(민법 제161조) 남은 날에는 반영하지 않았습니다.</p>
       <ul id="timeline" class="timeline"></ul>
     </section>
   </div>
 
   <footer style="margin-top:48px">
-    <div class="wrap">이후에 — 행정 절차 안내 도구입니다. 법률 자문·대리를 하지 않습니다. · <a href="./">← 소개로</a></div>
+    <div class="wrap">이후에 · 행정 절차 안내 도구입니다. 법률 자문·대리를 하지 않습니다. · <a href="./">← 소개로</a></div>
   </footer>
 
   <script src="engine.js"></script>

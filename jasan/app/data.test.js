@@ -13,7 +13,6 @@ test("각 카테고리는 필수 필드를 모두 갖춤", () => {
   for (const c of CATEGORIES) {
     assert.ok(c.id, `id missing on ${JSON.stringify(c)}`);
     assert.ok(c.label, `label missing on ${c.id}`);
-    assert.ok(c.icon, `icon missing on ${c.id}`);
     assert.ok(VALID_ACTIONS.includes(c.action), `bad action "${c.action}" on ${c.id}`);
     assert.ok(c.actionLabel, `actionLabel missing on ${c.id}`);
     assert.ok(Array.isArray(c.items) && c.items.length > 0, `items empty on ${c.id}`);
@@ -39,12 +38,18 @@ test("4개 핵심 카테고리(은행·보험·카드·구독)가 존재", () =>
   }
 });
 
-test("보험·은행 안내는 돈을 받기 전에 상속포기 여부부터 정하라고 알린다", () => {
+test("보험·은행 안내는 법원의 심판을 고지받기 전에 돈을 받지 말라고 알린다", () => {
   for (const id of ["insurance", "bank"]) {
     const { guide } = CATEGORIES.find((c) => c.id === id);
-    assert.match(guide.caution, /상속포기나 한정승인.*민법 제1026조/, id);
+    assert.match(guide.caution, /상속포기나 한정승인을 할 생각이면 가정법원의 수리 심판을 고지받기 전에는/, id);
+    assert.match(guide.caution, /신고만 한 상태에서 .*수 있습니다\(민법 제1026조, 대법원 2013다73520 판결\)/, id);
+    assert.match(guide.caution, /전문가에게 확인하세요/, id);
+    assert.doesNotMatch(guide.caution, /여부부터 정하세요/, id);
     assert.ok(!guide.summary.includes("가장 먼저"), id);
   }
+  const html = require("node:fs").readFileSync(require("node:path").join(__dirname, "index.html"), "utf8");
+  assert.match(html, /수리 심판을 고지받기 전에는/);
+  assert.doesNotMatch(html, /여부부터 정하세요/);
 });
 
 test("보험 안내는 사망보험금과 해지환급금을 나누고 서식 이름을 법령대로 쓴다", () => {

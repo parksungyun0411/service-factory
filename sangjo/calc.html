@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>환급지킴이 — 상조 해약환급금 검산</title>
+  <title>환급지킴이 | 상조 해약환급금 검산</title>
   <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
   <link rel="stylesheet" href="../shared/style.css" />
@@ -130,6 +130,9 @@
         copyBtn.textContent = '복사하지 못했습니다. 선택된 글을 직접 복사해 주세요';
       }
     });
+
+    // 브라우저 검증에 걸리면 submit 이 오지 않으므로, 값을 고칠 때 앞의 오류를 지운다
+    form.addEventListener('input', () => { errsEl.textContent = ''; });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();

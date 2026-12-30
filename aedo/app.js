@@ -61,21 +61,27 @@
     return { cls: '', text: 'D-' + item.dday };
   }
 
-  // NOTE: cardHtml builds innerHTML by string concatenation — all interpolated fields
+  // NOTE: cardHtml builds innerHTML by string concatenation. All interpolated fields
   // (item.*, situation.*) must be trusted/static data. Do NOT pass user free-text here.
   function cardHtml(item, done, situation) {
     var b = ddayBadge(item);
     var docs = item.documents.length ? '<p class="t-meta"><strong>서류</strong> · ' + item.documents.join(', ') + '</p>' : '';
     var debtNote = (item.id === 'renounce' && situation.hasDebt)
-      ? '<p class="t-debt-note">빚이 있을 수 있다고 하셨습니다 — 이 기한을 넘기면 빚도 함께 상속됩니다.</p>' : '';
+      ? '<p class="t-debt-note">빚이 있을 수 있다고 하셨습니다. 이 기한 안에 상속포기나 한정승인을 신고하지 않으면 빚도 함께 물려받을 수 있습니다.</p>' : '';
+    var caution = item.caution ? '<p class="t-debt-note"><strong>주의</strong> · ' + item.caution + '</p>' : '';
+    var knowingNote = item.deadlineFromKnowing
+      ? '<p class="t-deadline">사망일에 바로 안 것으로 보고 계산했습니다.' +
+        (item.overdue ? ' 더 늦게 알았다면 아직 기한이 남았을 수 있으니 관할 기관에 확인하세요.' : '') + '</p>' : '';
     return '' +
       '<div class="t-top">' +
         '<span class="dday ' + b.cls + '">' + b.text + '</span>' +
         '<h3 class="t-title">' + item.title + '</h3>' +
       '</div>' +
       '<p class="t-deadline">' + item.deadlineLabel + '</p>' +
+      knowingNote +
       '<p class="t-meta">' + item.what + '</p>' +
       debtNote +
+      caution +
       '<p class="t-meta"><strong>어디서</strong> · ' + item.where + '</p>' +
       docs +
       '<p class="t-source"><a href="' + item.source.url + '" target="_blank" rel="noopener">출처: ' + item.source.label + ' ↗</a></p>' +
@@ -102,14 +108,9 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var situation = readSituation();
-    var death = E.parseDate(situation.deathDate);
-    var today = new Date();
-    if (!E.isValidDate(death)) {
-      alert('날짜 형식을 확인해 주세요.');
-      return;
-    }
-    if (E.daysBetween(death, today) < 0) {
-      alert('사망일이 미래로 설정되어 있습니다. 날짜를 확인해 주세요.');
+    var error = E.deathDateError(situation.deathDate, new Date());
+    if (error) {
+      alert(error);
       return;
     }
     state.situation = situation;
@@ -146,8 +147,7 @@
   var restored = load();
   if (restored) {
     // 복원된 날짜가 유효하지 않으면(손상·조작된 localStorage) 폼을 그대로 노출
-    var restoredDeath = E.parseDate((restored.situation || {}).deathDate);
-    if (E.isValidDate(restoredDeath)) {
+    if (!E.deathDateError(restored.situation.deathDate, new Date())) {
       state.situation = restored.situation;
       state.completed = new Set(restored.completed || []);
       // 폼 값도 복원해 '입력 수정' 시 이전 값이 보이도록

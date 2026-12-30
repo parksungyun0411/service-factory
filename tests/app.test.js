@@ -10,10 +10,12 @@ const read = (p) => fs.readFileSync(path.join(__dirname, '../aedo', p), 'utf8');
 function openApp(today, saved) {
   const els = {};
   const get = (id) => (els[id] = els[id] || element());
+  const focused = [];
   const element = () => ({
     value: '', checked: false, hidden: false, textContent: '', innerHTML: '', children: [], handlers: {},
     addEventListener(type, fn) { this.handlers[type] = fn; },
     appendChild(child) { this.children.push(child); },
+    focus() { focused.push(Object.keys(els).find((id) => els[id] === this)); },
     reset() {}
   });
   const alerts = [];
@@ -34,7 +36,7 @@ function openApp(today, saved) {
     get('intake-form').handlers.submit({ preventDefault() {} });
     return get('timeline').children.map((li) => li.innerHTML);
   };
-  return { get, alerts, submit };
+  return { get, alerts, submit, focused };
 }
 
 const classList = () => ({
@@ -102,6 +104,25 @@ test('완료를 체크하면 목록을 다시 그리지 않고 그 카드와 진
   assert.strictEqual(app.get('progress-text').textContent, '0 / ' + cards.length + ' 완료');
   assert.strictEqual(timeline.children.length, cards.length);
   cards.forEach((li, i) => assert.strictEqual(timeline.children[i], li));
+});
+
+test('화면이 바뀌면 새로 나온 구역으로 초점을 옮기고, 처음 열 때는 옮기지 않는다', () => {
+  const app = openApp('2026-12-30');
+  assert.deepStrictEqual(app.focused, []);
+  app.submit('2026-12-31');
+  assert.deepStrictEqual(app.focused, []);
+  app.submit('2026-12-01');
+  app.get('edit-btn').handlers.click();
+  app.submit('2026-12-01');
+  app.get('reset-btn').handlers.click();
+  assert.deepStrictEqual(app.focused, ['result-title', 'intake-form', 'result-title', 'intake-form']);
+  const saved = JSON.stringify({ situation: { deathDate: '2026-12-01' }, completed: [] });
+  const restored = openApp('2026-12-30', saved);
+  assert.strictEqual(restored.get('result-section').hidden, false);
+  assert.deepStrictEqual(restored.focused, []);
+  for (const id of ['result-title', 'intake-form']) {
+    assert.match(read('app.html'), new RegExp('id="' + id + '"[^>]* tabindex="-1"'), id);
+  }
 });
 
 test('저장값이 망가져 있으면 버리고 입력 화면부터 시작한다', () => {

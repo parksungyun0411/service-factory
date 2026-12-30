@@ -7,15 +7,18 @@ const vm = require("node:vm");
 // 유언이후 화면 스크립트를 가짜 화면에서 돌린다. saved 는 브라우저에 남아 있던 저장값이다.
 function openApp(saved) {
   const els = {};
+  const focused = [];
   const element = () => ({
     innerHTML: "", textContent: "", className: "", style: {}, children: [], handlers: {},
     addEventListener(type, fn) { this.handlers[type] = fn; },
-    appendChild(child) { this.children.push(child); }
+    appendChild(child) { this.children.push(child); },
+    scrollIntoView() {},
+    focus() { focused.push(Object.keys(els).find((id) => els[id] === this)); }
   });
   const get = (id) => (els[id] = els[id] || element());
   const store = Object.assign({}, saved);
   const context = vm.createContext({
-    window: { scrollTo() {} }, alert() {}, confirm: () => true,
+    window: {}, alert() {}, confirm: () => true,
     localStorage: {
       getItem: (k) => (k in store ? store[k] : null),
       setItem(k, v) { store[k] = String(v); },
@@ -26,7 +29,7 @@ function openApp(saved) {
   for (const file of ["data.js", "logic.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, file), "utf8"), context);
   }
-  return { get, store };
+  return { get, store, focused };
 }
 
 const SAVED = {
@@ -85,4 +88,16 @@ test("완료를 체크하면 목록을 다시 그리지 않고 그 항목과 진
   assert.strictEqual(list.children.length, 1);
   assert.strictEqual(list.children[0], section);
   assert.strictEqual(section.innerHTML, before);
+});
+
+test("화면이 바뀌면 새로 나온 제목으로 초점을 옮기고, 처음 열 때는 옮기지 않는다", () => {
+  const app = openApp(SAVED);
+  assert.strictEqual(app.get("step2").style.display, "block");
+  assert.deepStrictEqual(app.focused, []);
+  app.get("to-step1").handlers.click();
+  app.get("to-step2").handlers.click();
+  app.get("clear-btn").handlers.click();
+  assert.deepStrictEqual(app.focused, ["step1-title", "step2-title", "step1-title"]);
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  for (const id of ["step1-title", "step2-title"]) assert.match(html, new RegExp(`id="${id}" tabindex="-1"`));
 });

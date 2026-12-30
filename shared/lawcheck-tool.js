@@ -12,7 +12,7 @@
   const esc = (s) => s.replace(/[&<>"]/g, (c) =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-  function show(html) { result.innerHTML = html; result.style.display = 'block'; }
+  function show(html) { result.innerHTML = html; }
 
   function renderResult(data) {
     const disclaimer = `<p class="lc-disclaimer">${esc(data.disclaimer || '법률 자문이 아닌 위험 점검 보조 도구입니다.')}</p>`;
@@ -78,6 +78,8 @@
       show('네트워크 오류입니다. 잠시 후 다시 시도해 주세요.');
     } finally {
       btn.disabled = false; btn.textContent = '점검하기';
+      // 단추를 막는 동안 사라진 초점을 되돌린다
+      if (document.activeElement === document.body) btn.focus();
     }
   });
 })();

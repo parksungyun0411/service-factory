@@ -10,7 +10,8 @@ const SERVICES = ['lawcheck', 'jeongsan', 'sangjo', 'aedo', 'jasan'];
 
 function element(extra) {
   return Object.assign({
-    disabled: false, textContent: '', innerHTML: '', value: '', style: {}, handlers: {},
+    disabled: false, textContent: '', innerHTML: '', value: '', style: {}, handlers: {}, focused: 0,
+    focus() { this.focused++; },
     addEventListener(type, fn) { this.handlers[type] = fn; }
   }, extra);
 }
@@ -86,6 +87,7 @@ test('폼 ID가 있으면 그 폼으로 보내고 완료를 알린다', async ()
   assert.strictEqual(f.calls[0].url, 'https://formspree.io/f/abc123');
   assert.strictEqual(f.calls[0].init.method, 'POST');
   assert.match(f.success.textContent, /등록 완료/);
+  assert.strictEqual(f.success.focused, 1);
 });
 
 test('폼 전송이 실패하면 다시 누를 수 있게 되돌린다', async () => {
@@ -93,6 +95,7 @@ test('폼 전송이 실패하면 다시 누를 수 있게 되돌린다', async (
   await submit(f.form);
   assert.strictEqual(f.button.disabled, false);
   assert.match(f.success.textContent, /다시 시도/);
+  assert.strictEqual(f.button.focused, 1);
 });
 
 test('Worker 주소가 없으면 규칙셋 표현만 브라우저에서 찾고 그 한계를 알린다', async () => {
@@ -158,6 +161,7 @@ test('Worker 주소가 있으면 /check로 보내고 결과를 이스케이프�
   assert.strictEqual(l.calls[0].init.body, JSON.stringify({ text: '카피' }));
   assert.ok(l.result.innerHTML.includes('&lt;b&gt;완치&lt;/b&gt;'));
   assert.strictEqual(l.button.disabled, false);
+  assert.strictEqual(l.button.focused, 1);
 });
 
 test('법률·세무 판단처럼 보이는 화면은 법률 검토를 받지 않았고 자문이 아니라고 알린다', () => {

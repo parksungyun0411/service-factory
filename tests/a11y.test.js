@@ -82,3 +82,24 @@ test('정산말끔 파일 입력칸은 키보드로 갈 수 있고 올리는 영
   assert.doesNotMatch(css.match(/\.visually-hidden \{[^}]*\}/)[0], /display:\s*none|visibility:\s*hidden/);
   assert.match(css, /\.visually-hidden:focus-visible \+ \.dropzone \{ outline: 3px solid/);
 });
+
+test('오류와 결과가 나오는 칸은 화면 낭독기에 알린다', () => {
+  const regions = [
+    ['sangjo/calc.html', /<div class="errs" id="errs" role="alert">/],
+    ['sangjo/calc.html', /<div aria-live="polite"><div class="result" id="result">/],
+    ['sangjo/calc.html', /<button [^>]*id="notice-copy" aria-live="polite">/],
+    ['jeongsan/app/index.html', /<p id="upload-msg" [^>]*role="status">/],
+    ['jeongsan/app/index.html', /<p id="config-msg" [^>]*role="alert">/],
+    ['jeongsan/app/index.html', /<h2 id="result-title" [^>]*tabindex="-1">/],
+    ['lawcheck/index.html', /<div id="lawcheck-result" aria-live="polite">/],
+    ['aedo/app.html', /<p id="progress-text" role="status">/],
+    ['jasan/app/index.html', /<div [^>]*id="progress" role="status">/]
+  ];
+  for (const [page, tag] of regions) assert.match(read(page), tag, page);
+  for (const page of LANDINGS) {
+    assert.strictEqual(read(page).match(/<div class="success" role="status" tabindex="-1">/g).length, 2, page);
+  }
+  // 숨겨 둔 칸에 글을 넣으며 드러내면 알림이 빠질 수 있다
+  assert.doesNotMatch(shared.match(/\.success \{[^}]*\}/)[0], /display:\s*none/);
+  assert.doesNotMatch(read('lawcheck/index.html').match(/#lawcheck-result \{[^}]*\}/)[0], /display:\s*none/);
+});

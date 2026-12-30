@@ -17,7 +17,7 @@
     .lc-form button { align-self:flex-start; padding:13px 26px; border:none; border-radius:12px;
       background:var(--accent); color:var(--bg); font-weight:700; font-size:15px; cursor:pointer; }
     .lc-form button:disabled { opacity:.6; cursor:default; }
-    #lawcheck-result { display:none; margin-top:18px; max-width:640px; }
+    #lawcheck-result { margin-top:18px; max-width:640px; }
     .lc-loading,.lc-empty { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; }
     .lc-card { background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:10px; border-left:3px solid var(--line); }
     .lc-card.lc-red { border-left-color:#ff5a5a; }
@@ -40,7 +40,7 @@
         <input type="email" name="email" placeholder="이메일 주소" required />
         <button type="submit">먼저 써보기 신청</button>
       </form>
-      <div class="success"></div>
+      <div class="success" role="status" tabindex="-1"></div>
       <p class="cta-note">베타 무료 · 출시 알림만 보냅니다 · 스팸 없음</p>
     </div>
   </header>
@@ -54,7 +54,7 @@
         <textarea rows="6" placeholder="광고 문구·상세페이지·인스타 캡션을 붙여넣으세요 (최대 4000자)"></textarea>
         <button type="submit">점검하기</button>
       </form>
-      <div id="lawcheck-result"></div>
+      <div id="lawcheck-result" aria-live="polite"></div>
       <p class="cta-note">AI 점검을 연결하면 하루 3회까지 · 법률 자문이 아닌 위험 점검 보조 도구</p>
     </div>
   </section>
@@ -96,7 +96,7 @@
         <input type="email" name="email" placeholder="이메일 주소" required />
         <button type="submit">대기자 등록</button>
       </form>
-      <div class="success"></div>
+      <div class="success" role="status" tabindex="-1"></div>
     </div>
   </section>
 

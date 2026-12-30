@@ -144,21 +144,26 @@
   function show(step) {
     step1.style.display = step === 1 ? "block" : "none";
     step2.style.display = step === 2 ? "block" : "none";
-    window.scrollTo(0, 0);
+  }
+  // 누른 단추가 숨으면 초점이 사라지므로 새로 나온 화면의 제목으로 옮긴다
+  function moveTo(step) {
+    show(step);
+    (step === 1 ? step1 : step2).scrollIntoView();
+    document.getElementById(`step${step}-title`).focus({ preventScroll: true });
   }
 
   document.getElementById("to-step2").addEventListener("click", () => {
     if (!hasAnySelection()) { alert("자산을 하나 이상 선택하세요."); return; }
     renderStep2();
-    show(2);
+    moveTo(2);
   });
-  document.getElementById("to-step1").addEventListener("click", () => show(1));
+  document.getElementById("to-step1").addEventListener("click", () => moveTo(1));
   document.getElementById("clear-btn").addEventListener("click", () => {
     if (!confirm("선택과 진행 상황을 모두 삭제할까요? 되돌릴 수 없습니다.")) return;
     selections = {}; done = new Set();
     if (storageOK) { localStorage.removeItem(SEL_KEY); localStorage.removeItem(DONE_KEY); }
     renderStep1();
-    show(1);
+    moveTo(1);
   });
   document.getElementById("print-btn").addEventListener("click", () => {
     taskList.querySelectorAll(".task-card details").forEach((d) => (d.open = true));

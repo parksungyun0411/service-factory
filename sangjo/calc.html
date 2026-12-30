@@ -78,16 +78,16 @@
         <input id="actualRefund" name="actualRefund" type="number" min="0" inputmode="numeric" placeholder="모르면 비워두세요" />
       </div>
       <button type="submit">검산하기</button>
-      <div class="errs" id="errs"></div>
+      <div class="errs" id="errs" role="alert"></div>
     </form>
 
-    <div class="result" id="result" aria-live="polite"></div>
+    <div aria-live="polite"><div class="result" id="result"></div></div>
 
     <section class="notice" id="notice" hidden>
       <h2>내용증명 초안</h2>
       <p class="muted">밑줄 친 곳을 채워 직접 발송하세요. 회사가 공제 근거를 따로 설명했다면 그 내용부터 확인하세요. 이 초안은 법률 검토를 받지 않은 참고용 문안이며 법률 자문이 아닙니다.</p>
       <textarea id="notice-text" aria-label="내용증명 초안"></textarea>
-      <button type="button" id="notice-copy">초안 복사하기</button>
+      <button type="button" id="notice-copy" aria-live="polite">초안 복사하기</button>
     </section>
 
     <p class="disclaimer">

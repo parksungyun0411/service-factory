@@ -9,7 +9,6 @@ document.querySelectorAll('form.cta-form').forEach((form) => {
     form.querySelector('input').disabled = true;
     btn.disabled = true;
     success.textContent = '지금은 대기자 등록을 받지 않습니다.';
-    success.style.display = 'block';
     return;
   }
   form.addEventListener('submit', async (e) => {
@@ -25,7 +24,7 @@ document.querySelectorAll('form.cta-form').forEach((form) => {
       if (res.ok) {
         form.style.display = 'none';
         success.textContent = '등록 완료! 출시되면 가장 먼저 알려드릴게요.';
-        success.style.display = 'block';
+        success.focus();
       } else {
         throw new Error('fail');
       }
@@ -33,7 +32,8 @@ document.querySelectorAll('form.cta-form').forEach((form) => {
       btn.disabled = false;
       btn.textContent = '대기자 등록';
       success.textContent = '잠시 후 다시 시도해 주세요.';
-      success.style.display = 'block';
+      // 단추를 막는 동안 사라진 초점을 되돌린다
+      if (document.activeElement === document.body) btn.focus();
     }
   });
 });

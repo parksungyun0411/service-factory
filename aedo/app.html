@@ -24,7 +24,7 @@
     <p id="storage-warning" hidden>브라우저 저장이 차단되어 진행상황이 저장되지 않습니다. 도구는 그대로 사용할 수 있습니다.</p>
 
     <section id="intake-section">
-      <form id="intake-form" class="intake">
+      <form id="intake-form" class="intake" aria-label="상황 입력" tabindex="-1">
         <label class="field">
           <span>사망일 <em>*</em></span>
           <input type="date" id="death-date" min="1960-01-01" required />
@@ -53,8 +53,9 @@
     </section>
 
     <section id="result-section" hidden>
+      <h2 id="result-title" tabindex="-1">기한 순 할 일 목록</h2>
       <div class="result-head">
-        <p id="progress-text"></p>
+        <p id="progress-text" role="status"></p>
         <div class="result-actions">
           <button id="edit-btn" type="button" class="ghost">입력 수정</button>
           <button id="reset-btn" type="button" class="ghost">처음부터</button>

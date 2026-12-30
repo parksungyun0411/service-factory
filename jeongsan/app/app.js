@@ -95,6 +95,7 @@ $('run-btn').addEventListener('click', () => {
   renderResult(result);
   show('result');
   $('step-result').scrollIntoView({ behavior: 'smooth' });
+  $('result-title').focus({ preventScroll: true });
 });
 
 function renderResult(result) {

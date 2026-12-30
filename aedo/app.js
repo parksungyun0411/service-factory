@@ -126,6 +126,8 @@
     state.situation = situation;
     renderTimeline(situation, state.completed);
     save();
+    // 누른 단추가 숨으면 초점이 사라지므로 새로 나온 화면으로 옮긴다
+    document.getElementById('result-title').focus();
   });
 
   timelineEl.addEventListener('change', function (e) {
@@ -139,10 +141,13 @@
     showProgress(state.completed);
   });
 
-  document.getElementById('edit-btn').addEventListener('click', function () {
+  function showIntake() {
     resultSection.hidden = true;
     intakeSection.hidden = false;
-  });
+    form.focus();
+  }
+
+  document.getElementById('edit-btn').addEventListener('click', showIntake);
 
   document.getElementById('reset-btn').addEventListener('click', function () {
     if (!confirm('입력과 진행상황을 모두 지우고 처음부터 시작할까요?')) return;
@@ -150,8 +155,7 @@
     state.completed = new Set();
     clearSaved();
     form.reset();
-    resultSection.hidden = true;
-    intakeSection.hidden = false;
+    showIntake();
   });
 
   window.AedoApp = { readSituation: readSituation, renderTimeline: renderTimeline, state: state };

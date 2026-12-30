@@ -153,3 +153,28 @@ test('법률·세무 판단처럼 보이는 화면은 법률 검토를 받지 �
     assert.match(read(page), /자문/, page);
   }
 });
+
+test('법규나라 소개에 적은 규칙 수는 규칙셋과 같고, 수정 예시는 AI 점검을 연결했을 때로 적는다', async () => {
+  const { RULESET } = await import('../worker/src/rules.js');
+  const html = read('lawcheck/index.html');
+  const counts = [...html.matchAll(/규칙 (\d+)개/g)].map((m) => Number(m[1]));
+  assert.ok(counts.length >= 2);
+  assert.deepStrictEqual([...new Set(counts)], [RULESET.length]);
+  const examples = html.split('\n').filter((line) => line.includes('수정 예시'));
+  assert.ok(examples.length > 0);
+  for (const line of examples) assert.match(line, /AI 점검을 연결하면/);
+});
+
+test('허브는 폼을 연결하지 않은 동안 대기자 등록을 권하지 않는다', () => {
+  assert.doesNotMatch(read('index.html'), /대기자|수요를 재고 있는/);
+});
+
+test('모든 페이지가 파비콘을 가리키고 그 파일이 있다', () => {
+  const pages = ['index.html', 'aedo/app.html', 'jasan/app/index.html', 'jeongsan/app/index.html', 'sangjo/calc.html',
+    ...SERVICES.map((name) => name + '/index.html')];
+  for (const page of pages) {
+    const icon = read(page).match(/<link rel="icon" href="([^"]+)" type="image\/svg\+xml"/);
+    assert.ok(icon, page);
+    assert.match(read(path.join(path.dirname(page), icon[1])), /^<svg /, page);
+  }
+});

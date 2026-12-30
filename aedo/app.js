@@ -154,7 +154,7 @@
       document.getElementById('death-date').value = restored.situation.deathDate || '';
       document.getElementById('has-debt').checked = !!restored.situation.hasDebt;
       document.getElementById('has-car').checked = !!restored.situation.hasCar;
-      document.getElementById('housing').value = restored.situation.housing || 'none';
+      document.getElementById('housing').value = restored.situation.housing === 'own' ? 'own' : 'none';
       document.getElementById('is-business').checked = !!restored.situation.isBusiness;
       renderTimeline(state.situation, state.completed);
     }

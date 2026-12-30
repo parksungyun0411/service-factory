@@ -38,3 +38,18 @@ test("4개 핵심 카테고리(은행·보험·카드·구독)가 존재", () =>
     assert.ok(ids.includes(id), `missing category: ${id}`);
   }
 });
+
+test("보험·은행 안내는 돈을 받기 전에 상속포기 여부부터 정하라고 알린다", () => {
+  for (const id of ["insurance", "bank"]) {
+    const { guide } = CATEGORIES.find((c) => c.id === id);
+    assert.match(guide.caution, /상속포기나 한정승인.*민법 제1026조/, id);
+    assert.ok(!guide.summary.includes("가장 먼저"), id);
+  }
+});
+
+test("보험 안내는 사망보험금과 해지환급금을 나누고 서식 이름을 법령대로 쓴다", () => {
+  const { guide } = CATEGORIES.find((c) => c.id === "insurance");
+  assert.match(guide.summary, /해지환급금은 상속재산/);
+  assert.match(guide.summary, /사망보험금은 .*고유재산/);
+  assert.ok(guide.documents.includes("사망진단서(시체검안서)"));
+});

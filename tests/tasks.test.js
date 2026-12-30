@@ -54,3 +54,26 @@ test('법령·공식 발표로 확인한 기한을 그대로 쓴다', () => {
   assert.strictEqual(due('car-transfer'), '2026-7-31');            // 자동차등록령 제26조: 말일부터 6개월
   assert.strictEqual(due('property-registration'), '2026-7-31');   // 지방세법 제20조: 말일부터 6개월
 });
+
+test('사망신고 창구는 방문과 우편만 안내한다', () => {
+  // 가족관계의 등록 등에 관한 규칙 제36조의2: 전자문서로 할 수 있는 신고에 사망신고가 없다
+  const { where } = TASKS.find((t) => t.id === 'report-death');
+  assert.ok(!where.includes('정부24'));
+  assert.match(where, /방문하거나 우편/);
+  assert.match(where, /인터넷으로는 신고할 수 없습니다/);
+});
+
+test('상속재산을 받거나 쓰는 항목은 상속포기를 못 하게 될 수 있다고 먼저 알린다', () => {
+  for (const id of ['renounce', 'financial-claim']) {
+    assert.match(TASKS.find((t) => t.id === id).what, /단순승인.*민법 제1026조/, id);
+  }
+});
+
+test('부동산 선택지는 고르는 값마다 할 일 목록이 달라진다', () => {
+  const html = require('node:fs').readFileSync(require('node:path').join(__dirname, '../aedo/app.html'), 'utf8');
+  const select = html.match(/<select id="housing">([\s\S]*?)<\/select>/)[1];
+  const values = [...select.matchAll(/<option value="([^"]*)"/g)].map((m) => m[1]);
+  const lists = values.map((housing) => TASKS.filter((t) => t.appliesIf({ housing })).map((t) => t.id).join());
+  assert.ok(values.includes('none') && values.includes('own'));
+  assert.strictEqual(new Set(lists).size, values.length);
+});

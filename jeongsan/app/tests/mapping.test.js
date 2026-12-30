@@ -61,3 +61,11 @@ test('normalizeRows: 숫자로 읽지 못한 칸만 unreadable에 담고 엑셀 
   assert.equal(recs[0].orderId, '001');
   assert.deepEqual(recs[1].unreadable, []);
 });
+
+test('autoDetectColumns: 비율 열은 금액으로 고르지 않고 더 구체적인 이름을 먼저 고른다', () => {
+  const pick = (headers, field) => autoDetectColumns(headers)[field];
+  assert.equal(pick(['주문번호', '수수료율(%)', '중개수수료'], 'commission'), '중개수수료');
+  assert.equal(pick(['수수료 합계', '중개수수료'], 'commission'), '중개수수료');
+  assert.equal(pick(['수수료(%)'], 'commission'), null);
+  assert.equal(pick(['정산금액', '실입금액'], 'deposit'), '실입금액');
+});

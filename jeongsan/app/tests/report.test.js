@@ -49,3 +49,11 @@ test('renderReportHTML: 기간과 대조하지 못한 행 수를 적고, 모르�
   assert.match(html, /확인이 필요한 행 1개 · 주문액이나 수수료가 비어 수수료를 대조하지 못한 행 2개/);
   assert.doesNotMatch(html, /text-align:right">0</);
 });
+
+test('renderReportHTML: 부호를 바꿔 계산한 행과 총액에서 뺀 겹친 금액을 알린다', () => {
+  const byType = { excess_commission: 2, settlement_mismatch: 0, unsettled: 0, duplicate: 1, unreadable: 0 };
+  const summary = { count: 3, totalSuspectWon: 2320, byType, blankRows: 0, flippedRows: 3, overlapWon: 820 };
+  const html = renderReportHTML({ flags, summary }, { fileName: 'a.csv', period: '', generatedAt: '2026. 1. 21.' });
+  assert.match(html, /수수료가 음수로 적혀 있어 부호를 바꿔 계산한 행 3개/);
+  assert.match(html, /중복 차감 금액에 이미 들어 있어 총액에서 뺀 과다 수수료 820원/);
+});

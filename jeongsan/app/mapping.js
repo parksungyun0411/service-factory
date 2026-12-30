@@ -7,12 +7,13 @@ export function parseNumber(value) {
   return Number.isFinite(n) ? n : null;
 }
 
+// 앞에 적은 이름부터 맞춰 본다. 더 구체적인 이름을 앞에 둔다
 const FIELD_KEYWORDS = {
   orderId: ['주문번호', '주문no', '주문아이디', 'order'],
   date: ['결제일', '주문일', '거래일', '일자', '날짜', 'date'],
   orderAmount: ['주문금액', '주문액', '결제금액', '판매금액', '매출'],
   commission: ['중개수수료', '수수료', '차감', 'commission', 'fee'],
-  deposit: ['정산금액', '실입금', '입금액', '지급액', '정산액'],
+  deposit: ['실입금', '정산금액', '입금액', '지급액', '정산액'],
   discountBefore: ['할인전', '할인 전'],
   discountAfter: ['할인후', '할인 후'],
 };
@@ -22,11 +23,12 @@ function normalizeHeader(h) {
 }
 
 export function autoDetectColumns(headers) {
-  const norm = headers.map((h) => ({ raw: h, key: normalizeHeader(h) }));
+  // '수수료율(%)' 같은 비율 열은 금액이 아니므로 고르지 않는다
+  const norm = headers.map((h) => ({ raw: h, key: normalizeHeader(h) })).filter((h) => !/율|%/.test(h.key));
   const mapping = {};
   for (const [field, keywords] of Object.entries(FIELD_KEYWORDS)) {
-    const hit = norm.find((h) => keywords.some((kw) => h.key.includes(normalizeHeader(kw))));
-    mapping[field] = hit ? hit.raw : null;
+    const hits = keywords.map((kw) => norm.find((h) => h.key.includes(normalizeHeader(kw))));
+    mapping[field] = hits.find(Boolean)?.raw ?? null;
   }
   return mapping;
 }

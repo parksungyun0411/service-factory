@@ -22,6 +22,7 @@ export function checkExcessCommission(records, config) {
     if (diff > config.toleranceWon) {
       flags.push({
         type: 'excess_commission',
+        rawIndex: r.rawIndex,
         orderId: r.orderId,
         date: r.date,
         orderAmount: r.orderAmount,
@@ -89,6 +90,7 @@ export function checkDuplicateDeduction(records, config) {
     if (count >= 2) {
       flags.push({
         type: 'duplicate',
+        rawIndex: r.rawIndex,
         orderId: r.orderId,
         date: r.date,
         orderAmount: r.orderAmount,
@@ -115,8 +117,23 @@ export function checkUnreadable(records) {
   }));
 }
 
+// 차감액을 음수로 적는 정산서: 주문액이 양수인 행의 수수료가 대부분 음수면 부호를 뒤집는다.
+// 주문액과 수수료가 모두 음수인 취소 행은 그대로 둔다.
+function flipNegativeCommission(records) {
+  const charged = records.filter((r) => r.orderAmount > 0 && r.commission);
+  const negative = charged.filter((r) => r.commission < 0).length;
+  if (negative * 2 <= charged.length) return { records, flippedRows: 0 };
+  let flippedRows = 0;
+  const flipped = records.map((r) => {
+    if (!r.commission || (r.orderAmount < 0 && r.commission < 0)) return r;
+    flippedRows += 1;
+    return { ...r, commission: -r.commission };
+  });
+  return { records: flipped, flippedRows };
+}
+
 export function runAllChecks(records, config) {
-  const readable = records.filter((r) => !r.unreadable?.length);
+  const { records: readable, flippedRows } = flipNegativeCommission(records.filter((r) => !r.unreadable?.length));
   const flags = [
     ...checkExcessCommission(readable, config),
     ...checkSettlementMismatch(readable, config),
@@ -125,12 +142,16 @@ export function runAllChecks(records, config) {
     ...checkUnreadable(records),
   ];
   const byType = { excess_commission: 0, settlement_mismatch: 0, unsettled: 0, duplicate: 0, unreadable: 0 };
+  // 중복으로 잡힌 행은 수수료 전액을 더하므로, 그 안에 든 과다분은 다시 더하지 않는다
+  const duplicateRows = new Set(flags.filter((f) => f.type === 'duplicate').map((f) => f.rawIndex));
   let totalSuspectWon = 0;
+  let overlapWon = 0;
   for (const f of flags) {
     byType[f.type] += 1;
-    if (f.diff > 0) totalSuspectWon += f.diff;
+    if (f.type === 'excess_commission' && duplicateRows.has(f.rawIndex)) overlapWon += f.diff;
+    else if (f.diff > 0) totalSuspectWon += f.diff;
   }
   // 주문액이나 수수료 칸이 비어 수수료를 대조하지 못한 행
   const blankRows = readable.filter((r) => r.orderAmount == null || r.commission == null).length;
-  return { flags, summary: { count: flags.length - byType.unreadable, totalSuspectWon, byType, blankRows } };
+  return { flags, summary: { count: flags.length - byType.unreadable, totalSuspectWon, overlapWon, byType, blankRows, flippedRows } };
 }

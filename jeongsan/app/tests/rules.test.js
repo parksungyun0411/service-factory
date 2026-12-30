@@ -139,3 +139,46 @@ test('runAllChecks: 숫자로 읽지 못한 행은 대조하지 않고 확인 �
   assert.equal(summary.blankRows, 1);
   assert.equal(summary.totalSuspectWon, 0);
 });
+
+const signedRows = (sign) => [
+  { rawIndex: 0, orderId: 'A1', date: '', orderAmount: 10000, commission: sign * 680, deposit: 9320 },
+  { rawIndex: 1, orderId: 'A2', date: '', orderAmount: 10000, commission: sign * 1500, deposit: 8500 },
+  { rawIndex: 2, orderId: 'A2', date: '', orderAmount: 10000, commission: sign * 1500, deposit: 8500 },
+];
+const cfg68 = { agreedRatePct: 6.8, otherFixedFee: 0, toleranceWon: 0 };
+
+test('runAllChecks: 수수료를 음수로 적은 정산서도 양수로 적은 것과 같은 결과를 낸다', () => {
+  const plus = runAllChecks(signedRows(1), cfg68);
+  const minus = runAllChecks(signedRows(-1), cfg68);
+  assert.deepEqual(plus.summary.byType, { excess_commission: 2, settlement_mismatch: 0, unsettled: 0, duplicate: 1, unreadable: 0 });
+  assert.deepEqual(minus.flags, plus.flags);
+  assert.equal(plus.summary.flippedRows, 0);
+  assert.equal(minus.summary.flippedRows, 3);
+});
+
+test('runAllChecks: 음수 정산서에서 취소 행과 수수료 0원 행은 의심 건이 되지 않는다', () => {
+  const { flags, summary } = runAllChecks([
+    ...signedRows(-1).slice(0, 1),
+    { rawIndex: 1, orderId: 'C1', date: '', orderAmount: -10000, commission: 680, deposit: -9320 },
+    { rawIndex: 2, orderId: 'C2', date: '', orderAmount: -10000, commission: -680, deposit: -9320 },
+    { rawIndex: 3, orderId: 'Z1', date: '', orderAmount: 10000, commission: 0, deposit: 10000 },
+  ], cfg68);
+  assert.deepEqual(flags, []);
+  assert.equal(summary.flippedRows, 2);
+});
+
+test('runAllChecks: 양수 정산서의 취소 행과 일부 환급 행 때문에 부호를 뒤집지 않는다', () => {
+  const { flags, summary } = runAllChecks([
+    ...signedRows(1).slice(0, 2),
+    { rawIndex: 2, orderId: 'C1', date: '', orderAmount: -10000, commission: -680, deposit: -9320 },
+    { rawIndex: 3, orderId: 'R1', date: '', orderAmount: 10000, commission: -300, deposit: 10300 },
+  ], cfg68);
+  assert.deepEqual(flags.map((f) => [f.type, f.orderId]), [['excess_commission', 'A2']]);
+  assert.equal(summary.flippedRows, 0);
+});
+
+test('runAllChecks: 중복으로 잡힌 행의 과다분은 총 의심 금액에 두 번 더하지 않는다', () => {
+  const { summary } = runAllChecks(signedRows(1), cfg68);
+  assert.equal(summary.totalSuspectWon, 820 + 1500);
+  assert.equal(summary.overlapWon, 820);
+});

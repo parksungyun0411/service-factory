@@ -20,8 +20,11 @@ export function settlementPeriod(records) {
 
 export function uncheckedNote(summary) {
   const notes = [];
+  if (summary.byType.unsettled === null) notes.push('실입금액 열을 고르지 않아 미정산과 정산액 불일치는 점검하지 않음');
+  if (summary.byType.duplicate === null) notes.push('주문번호 열을 고르지 않아 중복 차감은 점검하지 않음');
   if (summary.byType.unreadable) notes.push(`숫자로 읽지 못해 확인이 필요한 행 ${formatWon(summary.byType.unreadable)}개`);
   if (summary.blankRows) notes.push(`주문액이나 수수료가 비어 수수료를 대조하지 못한 행 ${formatWon(summary.blankRows)}개`);
+  if (summary.blankIdRows) notes.push(`주문번호가 비어 중복 차감을 확인하지 못한 행 ${formatWon(summary.blankIdRows)}개`);
   if (summary.flippedRows) notes.push(`수수료가 음수로 적혀 있어 부호를 바꿔 계산한 행 ${formatWon(summary.flippedRows)}개`);
   if (summary.overlapWon) notes.push(`중복 차감 금액에 이미 들어 있어 총액에서 뺀 과다 수수료 ${formatWon(summary.overlapWon)}원`);
   return notes.join(' · ');

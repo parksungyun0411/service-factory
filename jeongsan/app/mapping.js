@@ -1,7 +1,7 @@
 export function parseNumber(value) {
   if (typeof value === 'number') return Number.isFinite(value) ? value : null;
   if (value == null) return null;
-  const cleaned = String(value).replace(/[₩,\s]/g, '');
+  const cleaned = String(value).replace(/[₩,\s]/g, '').replace(/원$/, '');
   if (cleaned === '' || cleaned === '-') return null;
   const n = Number(cleaned);
   return Number.isFinite(n) ? n : null;
@@ -9,11 +9,11 @@ export function parseNumber(value) {
 
 // 앞에 적은 이름부터 맞춰 본다. 더 구체적인 이름을 앞에 둔다
 const FIELD_KEYWORDS = {
-  orderId: ['주문번호', '주문no', '주문아이디', 'order'],
+  orderId: ['주문번호', '주문no', '주문아이디', 'orderid', 'order_id', 'orderno', 'order_no', 'ordernum', 'order_num'],
   date: ['결제일', '주문일', '거래일', '일자', '날짜', 'date'],
   orderAmount: ['주문금액', '주문액', '결제금액', '판매금액', '매출'],
   commission: ['중개수수료', '수수료', '차감', 'commission', 'fee'],
-  deposit: ['실입금', '정산금액', '입금액', '지급액', '정산액'],
+  deposit: ['실입금', '정산금액', '입금액', '입금금액', '지급액', '지급금액', '정산액'],
   discountBefore: ['할인전', '할인 전'],
   discountAfter: ['할인후', '할인 후'],
 };

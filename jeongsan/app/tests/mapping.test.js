@@ -7,6 +7,8 @@ test('parseNumber: 콤마·원화기호·공백 제거 후 숫자', () => {
   assert.equal(parseNumber(' 12,500 '), 12500);
   assert.equal(parseNumber(5000), 5000);
   assert.equal(parseNumber('-2,000'), -2000);
+  assert.equal(parseNumber('10,000원'), 10000);
+  assert.equal(parseNumber('-1,500 원'), -1500);
 });
 
 test('parseNumber: 빈 값·하이픈·숫자아님 → null', () => {
@@ -16,6 +18,8 @@ test('parseNumber: 빈 값·하이픈·숫자아님 → null', () => {
   assert.equal(parseNumber(null), null);
   assert.equal(parseNumber(undefined), null);
   assert.equal(parseNumber('abc'), null);
+  assert.equal(parseNumber('원'), null);
+  assert.equal(parseNumber('1만원'), null);
 });
 
 test('autoDetectColumns: 키워드로 컬럼 추측', () => {
@@ -68,4 +72,12 @@ test('autoDetectColumns: 비율 열은 금액으로 고르지 않고 더 구체�
   assert.equal(pick(['수수료 합계', '중개수수료'], 'commission'), '중개수수료');
   assert.equal(pick(['수수료(%)'], 'commission'), null);
   assert.equal(pick(['정산금액', '실입금액'], 'deposit'), '실입금액');
+  assert.equal(pick(['입금금액'], 'deposit'), '입금금액');
+  assert.equal(pick(['지급금액'], 'deposit'), '지급금액');
+});
+
+test('autoDetectColumns: 주문번호 열이 없으면 금액이나 날짜 열을 주문번호로 고르지 않는다', () => {
+  assert.equal(autoDetectColumns(['Order Date', 'Order Amount']).orderId, null);
+  assert.equal(autoDetectColumns(['주문일시', '주문금액']).orderId, null);
+  for (const h of ['Order ID', 'order_id', 'Order No.', 'orderNumber']) assert.equal(autoDetectColumns([h]).orderId, h);
 });

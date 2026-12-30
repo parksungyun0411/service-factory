@@ -129,3 +129,14 @@ test('모든 페이지에 본문 영역(main)이 하나 있다', () => {
     assert.match(html, /<\/header>\s*<main\b[\s\S]*<\/main>\s*(<footer|<script)/, page);
   }
 });
+
+test('제목 단계를 건너뛰지 않는다', () => {
+  for (const page of ['index.html', ...LANDINGS, ...TOOLS]) {
+    const levels = [...read(page).matchAll(/<h([1-6])\b/g)].map((m) => Number(m[1]));
+    assert.strictEqual(levels[0], 1, page);
+    levels.reduce((prev, level) => {
+      assert.ok(level <= prev + 1, `${page}: h${prev} 다음 h${level}`);
+      return level;
+    });
+  }
+});

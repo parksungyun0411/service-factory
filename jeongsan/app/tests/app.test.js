@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 function element() {
   const classes = new Set();
   return {
-    hidden: true, disabled: true, value: '', textContent: '', innerHTML: '', files: [], dataset: {}, children: [], handlers: {},
+    hidden: true, disabled: true, value: '', textContent: '', innerHTML: '', files: [], validity: {}, dataset: {}, children: [], handlers: {},
     classList: { toggle(name, on) { if (on) classes.add(name); else classes.delete(name); }, contains: (name) => classes.has(name) },
     addEventListener(type, fn) { this.handlers[type] = fn; },
     appendChild(child) { this.children.push(child); },
@@ -116,4 +116,25 @@ test('화면: 엑셀을 읽는 스크립트를 불러오지 못하면 그 사실
   await app.pick(app.file('11월.csv', NOVEMBER));
   assert.match(app.$('upload-msg').textContent, /SheetJS.*불러오지 못했습니다/);
   assert.doesNotMatch(app.$('upload-msg').textContent, /not defined/);
+});
+
+test('화면: 실입금액 열이 없으면 미정산으로 잡지 않고 점검하지 않았다고 알린다', async () => {
+  const app = await openApp();
+  await app.pick(app.file('11월.csv', '주문번호,결제일,주문금액,중개수수료\nA1,2026-11-01,10000,1000'));
+  app.analyze();
+  const summary = app.$('summary').innerHTML;
+  assert.match(summary, /0원<\/span> · 의심 0건/);
+  assert.match(summary, /정산액 불일치 점검 안 함 · 미정산 점검 안 함 · 중복 차감 0/);
+  for (const text of [summary, app.print()]) assert.match(text, /실입금액 열을 고르지 않아 미정산과 정산액 불일치는 점검하지 않음/);
+});
+
+test('화면: 숫자로 읽지 못한 고정 항목과 허용 오차는 0원으로 보지 않고 알린다', async () => {
+  for (const [id, message] of [['cfg-fixed', /고정 항목/], ['cfg-tol', /허용 오차/]]) {
+    const app = await openApp();
+    await app.pick(app.file('11월.csv', NOVEMBER));
+    app.$(id).validity.badInput = true; // 숫자가 아닌 글자를 넣으면 브라우저는 value 를 빈 글자로 준다
+    app.analyze();
+    assert.match(app.$('config-msg').textContent, message);
+    assert.equal(app.$('step-result').hidden, true);
+  }
 });

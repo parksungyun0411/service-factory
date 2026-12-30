@@ -147,3 +147,8 @@ test('화면에 계산 기준과 토요일·공휴일 규정을 적는다', () =
   assert.match(note, /안 날/);
   assert.match(note, /토요일이나 공휴일이면 다음 날까지/);
 });
+
+test("'모름'으로 둔 자동차·부동산·사업자 할 일은 목록에 없다는 것을 결과에 알린다", () => {
+  const result = read('app.html').split('id="result-section"')[1];
+  assert.match(result, /<p class="disclaimer" id="omitted-note">[^<]*자동차, 부동산, 사업자 할 일은 입력에서 고른 것만 나옵니다/);
+});

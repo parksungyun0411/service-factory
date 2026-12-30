@@ -16,7 +16,7 @@
 
   function renderResult(data) {
     const disclaimer = `<p class="lc-disclaimer">${esc(data.disclaimer || '법률 자문이 아닌 위험 점검 보조 도구입니다.')}</p>`;
-    if (!data.findings || data.findings.length === 0) {
+    if (data.findings.length === 0) {
       show(`<div class="lc-empty">규칙에 걸린 표현이 없습니다. 안전하다는 뜻은 아닙니다.</div>${disclaimer}`);
       return;
     }

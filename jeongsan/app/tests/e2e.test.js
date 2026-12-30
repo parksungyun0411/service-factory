@@ -18,7 +18,7 @@ const rows = [
 const headers = Object.keys(rows[0]);
 const mapping = autoDetectColumns(headers);
 const records = normalizeRows(rows, mapping);
-const result = runAllChecks(records, { agreedRatePct: 10, otherFixedFee: 0, toleranceWon: 0 });
+const result = runAllChecks(records, { agreedRatePct: 10, otherFixedFee: 0, toleranceWon: 0 }, mapping);
 
 test('E2E: byType 집계가 정확히 각 1건', () => {
   assert.deepEqual(result.summary.byType, {

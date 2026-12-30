@@ -48,9 +48,11 @@ export function checkSettlementMismatch(records, config) {
   const flags = [];
   for (const r of records) {
     if (r.orderAmount == null || r.commission == null || r.deposit == null || r.deposit === 0) continue;
-    const expected = r.orderAmount - r.commission - config.otherFixedFee;
+    // 취소 행은 고정 항목을 돌려주는지 알 수 없어, 그 금액까지의 차이는 넘어간다
+    const cancelled = r.orderAmount < 0;
+    const expected = r.orderAmount - r.commission - (cancelled ? 0 : config.otherFixedFee);
     const diff = expected - r.deposit;
-    if (Math.abs(diff) > config.toleranceWon) {
+    if (Math.abs(diff) > config.toleranceWon + (cancelled ? config.otherFixedFee : 0)) {
       flags.push({
         type: 'settlement_mismatch',
         orderId: r.orderId,
@@ -71,7 +73,7 @@ export function checkUnsettled(records, config) {
   for (const r of records) {
     if (r.orderAmount == null || r.orderAmount <= 0) continue;
     if (r.deposit != null && r.deposit !== 0) continue;
-    const commission = r.commission ?? 0;
+    const commission = r.commission ?? Math.round(r.orderAmount * config.agreedRatePct / 100);
     const expected = r.orderAmount - commission - config.otherFixedFee;
     const actual = r.deposit ?? 0;
     flags.push({
@@ -82,7 +84,7 @@ export function checkUnsettled(records, config) {
       expected,
       actual,
       diff: expected - actual,
-      reason: `주문액 ${r.orderAmount.toLocaleString()}원이나 실입금이 ${r.deposit == null ? '비어 있음' : '0원'}(미정산 의심)`,
+      reason: `주문액 ${r.orderAmount.toLocaleString()}원이나 실입금이 ${r.deposit == null ? '비어 있음' : '0원'}(미정산 의심)${r.commission == null ? `. 수수료 칸이 비어 약정 ${config.agreedRatePct}%로 계산` : ''}`,
     });
   }
   return flags;
@@ -140,16 +142,17 @@ function flipNegativeCommission(records) {
   return { records: flipped, flippedRows };
 }
 
-export function runAllChecks(records, config) {
+// mapping 에 열이 없으면 그 열이 필요한 점검은 하지 않고 byType 을 null 로 둔다. 칸만 빈 것과는 다르다.
+export function runAllChecks(records, config, mapping) {
   const { records: readable, flippedRows } = flipNegativeCommission(records.filter((r) => !r.unreadable?.length));
   const flags = [
     ...checkExcessCommission(readable, config),
-    ...checkSettlementMismatch(readable, config),
-    ...checkUnsettled(readable, config),
-    ...checkDuplicateDeduction(readable, config),
+    ...(mapping.deposit ? [...checkSettlementMismatch(readable, config), ...checkUnsettled(readable, config)] : []),
+    ...(mapping.orderId ? checkDuplicateDeduction(readable, config) : []),
     ...checkUnreadable(records),
   ];
-  const byType = { excess_commission: 0, settlement_mismatch: 0, unsettled: 0, duplicate: 0, unreadable: 0 };
+  const byDeposit = mapping.deposit ? 0 : null;
+  const byType = { excess_commission: 0, settlement_mismatch: byDeposit, unsettled: byDeposit, duplicate: mapping.orderId ? 0 : null, unreadable: 0 };
   // 중복으로 잡힌 행은 수수료 전액을 더하므로, 그 안에 든 과다분은 다시 더하지 않는다
   const duplicateRows = new Set(flags.filter((f) => f.type === 'duplicate').map((f) => f.rawIndex));
   let totalSuspectWon = 0;
@@ -161,5 +164,6 @@ export function runAllChecks(records, config) {
   }
   // 주문액이나 수수료 칸이 비어 수수료를 대조하지 못한 행
   const blankRows = readable.filter((r) => r.orderAmount == null || r.commission == null).length;
-  return { flags, summary: { count: flags.length - byType.unreadable, totalSuspectWon, overlapWon, byType, blankRows, flippedRows } };
+  const blankIdRows = mapping.orderId ? readable.filter((r) => !r.orderId && r.commission > 0).length : 0;
+  return { flags, summary: { count: flags.length - byType.unreadable, totalSuspectWon, overlapWon, byType, blankRows, blankIdRows, flippedRows } };
 }

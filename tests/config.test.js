@@ -223,3 +223,11 @@ test('바깥에서 불러오는 스크립트는 버전과 내용(integrity)을 �
   }
   assert.strictEqual(count, 1);
 });
+
+test('점검 결과가 빠진 응답은 걸린 표현이 없다고 보지 않는다', async () => {
+  const l = lawcheck('https://api.example', { ok: true, status: 200, json: async () => ({}) });
+  l.textarea.value = '아토피 완치';
+  await submit(l.form);
+  assert.doesNotMatch(l.result.innerHTML, /규칙에 걸린 표현이 없습니다/);
+  assert.match(l.result.innerHTML, /다시 시도/);
+});

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { checkExcessCommission, checkSettlementMismatch, checkUnsettled, checkDuplicateDeduction, configError, runAllChecks } from '../rules.js';
 
 const cfg = { agreedRatePct: 10, otherFixedFee: 0, toleranceWon: 0 };
+// 선택 열을 모두 고른 상태
+const columns = { orderId: '주문번호', deposit: '정산금액' };
 
 test('checkExcessCommission: 약정율 초과 차감만 플래그', () => {
   const records = [
@@ -108,7 +110,7 @@ test('runAllChecks: 4체크 통합 + 요약 집계', () => {
     { rawIndex: 0, orderId: 'X1', date: '', orderAmount: 10000, commission: 1500, deposit: 8500 }, // 과다 +500
     { rawIndex: 1, orderId: 'X2', date: '', orderAmount: 10000, commission: 1000, deposit: 0 },    // 미정산
   ];
-  const result = runAllChecks(records, { agreedRatePct: 10, otherFixedFee: 0, toleranceWon: 0 });
+  const result = runAllChecks(records, cfg, columns);
   assert.ok(result.summary.count >= 2);
   assert.equal(result.summary.byType.excess_commission, 1);
   assert.equal(result.summary.byType.unsettled, 1);
@@ -131,7 +133,7 @@ test('runAllChecks: 숫자로 읽지 못한 행은 대조하지 않고 확인 �
     { rawIndex: 0, orderId: 'U1', date: '', orderAmount: 10000, commission: 1000, deposit: null, unreadable: ['정산금액 "보류"'] },
     { rawIndex: 1, orderId: 'U2', date: '', orderAmount: 10000, commission: null, deposit: 9000, unreadable: [] },
   ];
-  const { flags, summary } = runAllChecks(records, cfg);
+  const { flags, summary } = runAllChecks(records, cfg, columns);
   assert.deepEqual(flags.map((f) => [f.type, f.orderId]), [['unreadable', 'U1']]);
   assert.match(flags[0].reason, /정산금액 "보류"/);
   assert.equal(summary.count, 0);
@@ -148,8 +150,8 @@ const signedRows = (sign) => [
 const cfg68 = { agreedRatePct: 6.8, otherFixedFee: 0, toleranceWon: 0 };
 
 test('runAllChecks: 수수료를 음수로 적은 정산서도 양수로 적은 것과 같은 결과를 낸다', () => {
-  const plus = runAllChecks(signedRows(1), cfg68);
-  const minus = runAllChecks(signedRows(-1), cfg68);
+  const plus = runAllChecks(signedRows(1), cfg68, columns);
+  const minus = runAllChecks(signedRows(-1), cfg68, columns);
   assert.deepEqual(plus.summary.byType, { excess_commission: 2, settlement_mismatch: 0, unsettled: 0, duplicate: 1, unreadable: 0 });
   assert.deepEqual(minus.flags, plus.flags);
   assert.equal(plus.summary.flippedRows, 0);
@@ -162,7 +164,7 @@ test('runAllChecks: 음수 정산서에서 취소 행과 수수료 0원 행은 �
     { rawIndex: 1, orderId: 'C1', date: '', orderAmount: -10000, commission: 680, deposit: -9320 },
     { rawIndex: 2, orderId: 'C2', date: '', orderAmount: -10000, commission: -680, deposit: -9320 },
     { rawIndex: 3, orderId: 'Z1', date: '', orderAmount: 10000, commission: 0, deposit: 10000 },
-  ], cfg68);
+  ], cfg68, columns);
   assert.deepEqual(flags, []);
   assert.equal(summary.flippedRows, 2);
 });
@@ -172,13 +174,13 @@ test('runAllChecks: 양수 정산서의 취소 행과 일부 환급 행 때문�
     ...signedRows(1).slice(0, 2),
     { rawIndex: 2, orderId: 'C1', date: '', orderAmount: -10000, commission: -680, deposit: -9320 },
     { rawIndex: 3, orderId: 'R1', date: '', orderAmount: 10000, commission: -300, deposit: 10300 },
-  ], cfg68);
+  ], cfg68, columns);
   assert.deepEqual(flags.map((f) => [f.type, f.orderId]), [['excess_commission', 'A2']]);
   assert.equal(summary.flippedRows, 0);
 });
 
 test('runAllChecks: 중복으로 잡힌 행의 과다분은 총 의심 금액에 두 번 더하지 않는다', () => {
-  const { summary } = runAllChecks(signedRows(1), cfg68);
+  const { summary } = runAllChecks(signedRows(1), cfg68, columns);
   assert.equal(summary.totalSuspectWon, 820 + 1500);
   assert.equal(summary.overlapWon, 820);
 });
@@ -189,4 +191,23 @@ test('configError: 수수료율은 0 초과 100 이하, 고정 항목과 허용 
   for (const agreedRatePct of [0, -1, 100.1, 1000, NaN]) assert.match(configError({ ...cfg, agreedRatePct }), /수수료율/);
   assert.match(configError({ ...cfg, otherFixedFee: -1 }), /고정 항목/);
   assert.match(configError({ ...cfg, toleranceWon: -100 }), /허용 오차/);
+});
+
+test('checkUnsettled: 수수료 칸이 비면 0원이 아니라 약정 수수료율로 기대 입금액을 계산한다', () => {
+  const row = { rawIndex: 0, orderId: 'N1', date: '', orderAmount: 20000, deposit: 0 };
+  const [blank] = checkUnsettled([{ ...row, commission: null }], { ...cfg, otherFixedFee: 500 });
+  assert.equal(blank.expected, 17500);
+  assert.match(blank.reason, /수수료 칸이 비어 약정 10%로 계산/);
+  const [filled] = checkUnsettled([{ ...row, commission: 0 }], cfg);
+  assert.equal(filled.expected, 20000);
+  assert.doesNotMatch(filled.reason, /약정/);
+});
+
+test('checkSettlementMismatch: 취소 행은 고정 항목을 돌려줬는지와 상관없이 그 금액까지의 차이는 넘어간다', () => {
+  const cancel = (deposit) => checkSettlementMismatch(
+    [{ rawIndex: 0, orderId: 'C1', date: '', orderAmount: -10000, commission: -1000, deposit }],
+    { ...cfg, otherFixedFee: 500 },
+  );
+  for (const deposit of [-8500, -9000, -9500]) assert.deepEqual(cancel(deposit), [], String(deposit));
+  for (const deposit of [-8400, -9600]) assert.equal(cancel(deposit).length, 1, String(deposit));
 });

@@ -93,15 +93,13 @@ function validateMapping() {
 $('step-config').addEventListener('input', clearResult);
 $('run-btn').addEventListener('click', () => {
   if (!validateMapping()) return;
-  const config = {
-    agreedRatePct: Number($('cfg-rate').value),
-    otherFixedFee: Number($('cfg-fixed').value) || 0,
-    toleranceWon: Number($('cfg-tol').value) || 0,
-  };
+  // 숫자가 아닌 글자를 넣으면 value 가 빈 글자로 오므로, 비워 둔 칸(0)과 구분한다
+  const num = (id) => ($(id).validity.badInput ? NaN : Number($(id).value));
+  const config = { agreedRatePct: num('cfg-rate'), otherFixedFee: num('cfg-fixed'), toleranceWon: num('cfg-tol') };
   const error = configError(config);
   if (error) { setMsg('config-msg', error, true); return; }
   const records = normalizeRows(state.rows, state.mapping);
-  const result = runAllChecks(records, config);
+  const result = runAllChecks(records, config, state.mapping);
   state.lastResult = result;
   state.period = settlementPeriod(records);
   renderResult(result);
@@ -112,8 +110,9 @@ $('run-btn').addEventListener('click', () => {
 
 function renderResult(result) {
   const { summary, flags } = result;
+  const count = (type) => summary.byType[type] ?? '점검 안 함';
   $('summary').innerHTML = `<p><span class="summary-num">${summary.totalSuspectWon.toLocaleString()}원</span> · 의심 ${summary.count}건</p>
-    <p class="msg">과다 수수료 ${summary.byType.excess_commission ?? 0} · 정산액 불일치 ${summary.byType.settlement_mismatch ?? 0} · 미정산 ${summary.byType.unsettled ?? 0} · 중복 차감 ${summary.byType.duplicate ?? 0}</p>
+    <p class="msg">과다 수수료 ${count('excess_commission')} · 정산액 불일치 ${count('settlement_mismatch')} · 미정산 ${count('unsettled')} · 중복 차감 ${count('duplicate')}</p>
     <p class="msg">${uncheckedNote(summary)}</p>`;
   if (!flags.length) { $('result-table').innerHTML = '<p class="msg">의심 건이 없습니다.</p>'; return; }
   const body = flags.map((f) => `<tr><td>${escHtml(TYPE_LABELS[f.type])}</td><td>${escHtml(f.orderId)}</td><td>${escHtml(f.date)}</td>

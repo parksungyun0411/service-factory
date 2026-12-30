@@ -21,6 +21,7 @@
 
   let selections = loadSel();
   let done = loadDone();
+  let total = 0;
 
   const step1 = document.getElementById("step1");
   const step2 = document.getElementById("step2");
@@ -96,24 +97,24 @@
     done.forEach((k) => { if (!validKeys.has(k)) { done.delete(k); pruned = true; } });
     if (pruned) saveDone();
     taskList.innerHTML = "";
-    let total = 0, completed = 0;
+    total = 0;
     groups.forEach((g) => {
       const cards = g.entries.map((entry) => {
         const key = entryKey(g.categoryId, entry.name);
         const isDone = done.has(key);
-        total++; if (isDone) completed++;
+        total++;
         return (
-          `<details class="task-card ${isDone ? "done" : ""}">` +
-            `<summary><input type="checkbox" class="done-chk" data-key="${escapeHtml(key)}" ${isDone ? "checked" : ""}/>` +
-            `<span class="task-name">${escapeHtml(entry.name)}</span></summary>` +
+          `<div class="task-card ${isDone ? "done" : ""}">` +
+            `<input type="checkbox" class="done-chk" data-key="${escapeHtml(key)}" aria-label="${escapeHtml(entry.name)} 완료" ${isDone ? "checked" : ""}/>` +
+            `<details><summary><span class="task-name">${escapeHtml(entry.name)}</span></summary>` +
             `<div class="guide">` +
               `<p class="g-summary">${escapeHtml(g.guide.summary)}</p>` +
               `<div class="g-row"><strong>필요 서류</strong><ul>${g.guide.documents.map((d) => `<li>${escapeHtml(d)}</li>`).join("")}</ul></div>` +
               `<div class="g-row"><strong>처리법</strong><p>${escapeHtml(g.guide.how)}</p></div>` +
               `<div class="g-row caution"><strong>주의</strong><p>${escapeHtml(g.guide.caution)}</p></div>` +
               `<div class="g-row"><strong>연락처</strong><p>${escapeHtml(g.guide.contact)}</p></div>` +
-            `</div>` +
-          `</details>`
+            `</div></details>` +
+          `</div>`
         );
       }).join("");
       const section = document.createElement("section");
@@ -121,7 +122,11 @@
       section.innerHTML = `<h2 class="group-title ${g.action}">${escapeHtml(g.actionLabel)} · ${escapeHtml(g.categoryLabel)}</h2>${cards}`;
       taskList.appendChild(section);
     });
-    progress.textContent = total ? `${completed} / ${total} 완료` : "선택한 항목이 없습니다";
+    showProgress();
+  }
+
+  function showProgress() {
+    progress.textContent = total ? `${done.size} / ${total} 완료` : "선택한 항목이 없습니다";
   }
 
   taskList.addEventListener("change", (e) => {
@@ -129,7 +134,9 @@
       const key = e.target.dataset.key;
       if (e.target.checked) done.add(key); else done.delete(key);
       saveDone();
-      renderStep2();
+      // 목록을 다시 그리면 초점이 사라지고 펼친 설명이 접히므로 바뀐 항목만 고친다
+      e.target.closest(".task-card").classList.toggle("done", e.target.checked);
+      showProgress();
     }
   });
 
@@ -154,7 +161,7 @@
     show(1);
   });
   document.getElementById("print-btn").addEventListener("click", () => {
-    taskList.querySelectorAll("details.task-card").forEach((d) => (d.open = true));
+    taskList.querySelectorAll(".task-card details").forEach((d) => (d.open = true));
     window.print();
   });
 

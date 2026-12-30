@@ -1,9 +1,11 @@
 .step-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; margin: 16px 0; }
 .step-title { font-size: 18px; font-weight: 800; margin-bottom: 14px; }
-.dropzone { border: 2px dashed var(--line); border-radius: var(--radius); padding: 40px 20px; text-align: center; color: var(--muted); cursor: pointer; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.dropzone { display: block; border: 2px dashed var(--line); border-radius: var(--radius); padding: 40px 20px; text-align: center; color: var(--muted); cursor: pointer; }
 .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+.visually-hidden:focus-visible + .dropzone { outline: 3px solid var(--accent); outline-offset: 3px; }
 .msg { margin-top: 10px; font-size: 14px; color: var(--muted); }
-.msg.error { color: #d8453a; }
+.msg.error { color: #ff8a8a; }
 #mapping-fields label, #step-config label { display: block; margin: 10px 0; font-size: 14px; }
 #mapping-fields select, #step-config input { margin-left: 8px; padding: 6px 8px; }
 .step-panel button { padding: 12px 20px; border: 0; border-radius: 12px; background: var(--accent); color: #0b1a12; font: inherit; font-weight: 700; cursor: pointer; }

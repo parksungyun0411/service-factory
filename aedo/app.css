@@ -19,7 +19,8 @@ button.ghost:hover { border-color: var(--accent); color: var(--text); }
 .timeline { list-style: none; display: grid; gap: 14px; padding: 0; }
 .t-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
 .t-card.high { border-left: 3px solid var(--accent); }
-.t-card.done { opacity: 0.55; }
+.t-card.done { opacity: 0.85; }
+.t-card.done .t-title { text-decoration: line-through; }
 .t-top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
 .dday { font-weight: 800; font-size: 14px; padding: 4px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
 .dday.overdue { background: rgba(255,90,90,0.16); color: #ff8a8a; }

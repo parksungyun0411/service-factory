@@ -22,6 +22,7 @@ body {
   -webkit-font-smoothing: antialiased;
   letter-spacing: -0.01em;
 }
+a { color: var(--accent); }  /* 방문한 링크도 같은 색 */
 .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
 
 /* hero */
@@ -80,7 +81,7 @@ body {
   border: none;
   border-radius: 12px;
   background: var(--accent);
-  color: #fff;
+  color: var(--bg);
   font-weight: 700;
   font-size: 15px;
   cursor: pointer;

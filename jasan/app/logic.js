@@ -29,11 +29,17 @@ function serializeSelections(selections) {
   return JSON.stringify(selections || {});
 }
 
+function isNameList(list) {
+  return Array.isArray(list) && list.every((name) => typeof name === "string");
+}
+
+// 저장값의 모양이 하나라도 어긋나면 모두 버리고 처음 상태로 시작한다.
 function deserializeSelections(str) {
   if (!str) return {};
   try {
     const obj = JSON.parse(str);
-    if (obj && typeof obj === "object" && !Array.isArray(obj)) return obj;
+    if (obj && typeof obj === "object" && !Array.isArray(obj) &&
+      Object.values(obj).every((sel) => sel && isNameList(sel.items) && isNameList(sel.others))) return obj;
     return {};
   } catch (e) {
     return {};

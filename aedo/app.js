@@ -9,6 +9,7 @@
   var progressEl = document.getElementById('progress-text');
 
   var state = { situation: null, completed: new Set() };
+  var items = [];
 
   var STORAGE_KEY = 'aedo:case:v1';
 
@@ -90,7 +91,7 @@
 
   function renderTimeline(situation, completedSet) {
     var today = new Date();
-    var items = E.buildTimeline(situation, TASKS, today);
+    items = E.buildTimeline(situation, TASKS, today);
     timelineEl.innerHTML = '';
     items.forEach(function (item) {
       var done = completedSet.has(item.id);
@@ -99,10 +100,14 @@
       li.innerHTML = cardHtml(item, done, situation);
       timelineEl.appendChild(li);
     });
-    var doneCount = items.filter(function (i) { return completedSet.has(i.id); }).length;
-    progressEl.textContent = doneCount + ' / ' + items.length + ' 완료';
+    showProgress(completedSet);
     intakeSection.hidden = true;
     resultSection.hidden = false;
+  }
+
+  function showProgress(completedSet) {
+    var doneCount = items.filter(function (i) { return completedSet.has(i.id); }).length;
+    progressEl.textContent = doneCount + ' / ' + items.length + ' 완료';
   }
 
   form.addEventListener('submit', function (e) {
@@ -124,7 +129,9 @@
     var id = cb.getAttribute('data-id');
     if (cb.checked) state.completed.add(id); else state.completed.delete(id);
     save();
-    renderTimeline(state.situation, state.completed);
+    // 목록을 다시 그리면 체크상자의 초점이 사라지므로 바뀐 카드만 고친다
+    cb.closest('.t-card').classList.toggle('done', cb.checked);
+    showProgress(state.completed);
   });
 
   document.getElementById('edit-btn').addEventListener('click', function () {

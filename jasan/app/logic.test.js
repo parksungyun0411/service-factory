@@ -73,6 +73,14 @@ test("배열 등 객체 아닌 JSON은 빈 객체", () => {
   assert.deepStrictEqual(deserializeSelections("42"), {});
 });
 
+test("모양이 어긋난 저장값은 버린다", () => {
+  const good = { items: ["우체국"], others: [] };
+  for (const bad of [null, "x", 5, {}, { items: 5, others: [] }, { items: "우체국", others: [] },
+    { items: [], others: {} }, { items: [null], others: [] }, { items: ["우체국"] }]) {
+    assert.deepStrictEqual(deserializeSelections(JSON.stringify({ bank: good, card: bad })), {}, JSON.stringify(bad));
+  }
+});
+
 test("같은 이름이 items와 others에 모두 있으면 한 번만 entries에 포함", () => {
   const sel = { bank: { items: ["KB국민은행"], others: ["KB국민은행"] } };
   const groups = buildTaskList(sel, FIXTURE);

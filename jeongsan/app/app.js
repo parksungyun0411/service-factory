@@ -24,7 +24,6 @@ function setMsg(id, text, isError) { const el = $(id); el.textContent = text; el
 // --- 업로드 ---
 const drop = $('drop');
 const fileInput = $('file-input');
-drop.addEventListener('click', () => fileInput.click());
 ['dragover', 'dragleave', 'drop'].forEach((ev) =>
   drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.toggle('drag', ev === 'dragover'); }));
 drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });

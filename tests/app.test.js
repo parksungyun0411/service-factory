@@ -37,6 +37,11 @@ function openApp(today, saved) {
   return { get, alerts, submit };
 }
 
+const classList = () => ({
+  names: new Set(),
+  toggle(name, on) { if (on) this.names.add(name); else this.names.delete(name); }
+});
+
 const card = (cards, title) => cards.find((html) => html.includes('<h3 class="t-title">' + title));
 
 test('안 날부터 세는 기한은 사망일 기준 계산임을 알리고, 지났어도 확인하라고 안내한다', () => {
@@ -75,6 +80,28 @@ test('민법 시행 전이거나 미래인 사망일은 계산하지 않는다',
   assert.ok(openApp('2026-12-30').submit('2026-12-30').length > 0);
   const saved = JSON.stringify({ situation: { deathDate: '1900-01-01' }, completed: [] });
   assert.strictEqual(openApp('2026-12-30', saved).get('timeline').children.length, 0);
+});
+
+test('완료를 체크하면 목록을 다시 그리지 않고 그 카드와 진행 수만 바꾼다', () => {
+  const app = openApp('2026-12-30');
+  app.submit('2026-12-01');
+  const timeline = app.get('timeline');
+  const cards = [...timeline.children];
+  const card = classList();
+  const check = (checked) => timeline.handlers.change({
+    target: {
+      checked, classList: { contains: (name) => name === 'done-toggle' },
+      getAttribute: () => 'renounce', closest: (s) => (s === '.t-card' ? { classList: card } : null)
+    }
+  });
+  check(true);
+  assert.deepStrictEqual([...card.names], ['done']);
+  assert.strictEqual(app.get('progress-text').textContent, '1 / ' + cards.length + ' 완료');
+  check(false);
+  assert.deepStrictEqual([...card.names], []);
+  assert.strictEqual(app.get('progress-text').textContent, '0 / ' + cards.length + ' 완료');
+  assert.strictEqual(timeline.children.length, cards.length);
+  cards.forEach((li, i) => assert.strictEqual(timeline.children[i], li));
 });
 
 test('화면에 계산 기준과 토요일·공휴일 규정을 적는다', () => {

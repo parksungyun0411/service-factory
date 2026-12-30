@@ -1,11 +1,8 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { validateInput } from './validate.js';
-import { checkAndIncrement, release } from './ratelimit.js';
 import { callClaude as realCallClaude } from './claude.js';
 
-const IP_DAILY_LIMIT = 3;
-// IP를 바꿔 가며 호출해도 API 비용이 끝없이 늘지 않게 하는 전체 일일 상한
-const GLOBAL_DAILY_LIMIT = 100;
+export { RateLimiter } from './ratelimit.js';
 
 function corsHeaders(origin, env) {
   const headers = {
@@ -38,16 +35,15 @@ export async function handleCheck(request, env, deps = {}) {
 
   const ip = request.headers.get('cf-connecting-ip') ?? 'unknown';
   const dateStr = new Date().toISOString().slice(0, 10);
-  const rl = await checkAndIncrement(env.RATE_LIMIT, ip, dateStr, IP_DAILY_LIMIT);
-  if (!rl.allowed) return json({ error: 'rate_limited' }, 429, origin, env);
-  const global = await checkAndIncrement(env.RATE_LIMIT, 'global', dateStr, GLOBAL_DAILY_LIMIT);
-  if (!global.allowed) {
-    await release(env.RATE_LIMIT, ip, dateStr);
-    return json({ error: 'global_limited' }, 429, origin, env);
-  }
+  const limiter = env.RATE_LIMITER.getByName('daily');
+  let denied;
+  // 횟수를 세지 못하면 비용을 막을 수 없으므로 점검하지 않는다
+  try { denied = await limiter.take(ip, dateStr); } catch { return json({ error: 'limiter_error' }, 503, origin, env); }
+  if (denied) return json({ error: denied }, 429, origin, env);
 
   try {
-    const client = deps.client ?? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY });
+    // SDK 는 실패한 호출을 기본으로 두 번 더 보낸다. 센 횟수와 API 호출 수가 같도록 끈다.
+    const client = deps.client ?? new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, maxRetries: 0 });
     const result = await callClaude({ client, userText: v.value });
     return json(result, 200, origin, env);
   } catch (err) {
@@ -55,7 +51,7 @@ export async function handleCheck(request, env, deps = {}) {
     // 응답을 받은 뒤의 실패(잘림, 형식 오류)는 비용이 이미 났고, 시간 초과는 서버에서 처리됐을 수 있어
     // 그대로 센다. 전체 상한은 어떤 실패에도 되돌리지 않는다.
     const notBilled = err instanceof Anthropic.APIError && !(err instanceof Anthropic.APIConnectionTimeoutError);
-    if (notBilled) await release(env.RATE_LIMIT, ip, dateStr);
+    if (notBilled) await limiter.refund(ip, dateStr).catch(() => {});
     return json({ error: 'model_error' }, 502, origin, env);
   }
 }

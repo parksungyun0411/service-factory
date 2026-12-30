@@ -64,7 +64,7 @@
         `<h3>${escapeHtml(cat.label)} <span class="badge-action ${cat.action}">${escapeHtml(cat.actionLabel)}</span></h3>` +
         `<div class="chk-grid">${checks}</div>` +
         (cat.allowOther
-          ? `<input class="other-input" data-cat="${cat.id}" placeholder="기타 (쉼표로 구분. 예: 새마을금고, OO저축은행)" value="${otherVal}"/>`
+          ? `<input class="other-input" data-cat="${cat.id}" aria-label="${escapeHtml(cat.label)} 기타" placeholder="기타 (쉼표로 구분. 예: 새마을금고, OO저축은행)" value="${otherVal}"/>`
           : "");
       catList.appendChild(block);
     });

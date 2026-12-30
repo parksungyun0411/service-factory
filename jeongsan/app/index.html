@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../shared/style.css" />
   <link rel="stylesheet" href="app.css" />
   <style>:root { --accent: #1fc77d; --accent-soft: rgba(31,199,125,0.14); }</style>
-  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"></script>
 </head>
 <body>
   <header class="hero" style="padding:48px 0 24px">
@@ -20,7 +20,7 @@
     </div>
   </header>
 
-  <div class="wrap">
+  <main class="wrap">
     <section id="step-upload" class="step-panel" data-step="upload">
       <h2 class="step-title">① 정산내역서 업로드</h2>
       <input id="file-input" class="visually-hidden" type="file" accept=".xlsx,.xls,.csv" />
@@ -53,7 +53,7 @@
         <button id="csv-btn" type="button">의심 건 CSV 내려받기</button>
       </div>
     </section>
-  </div>
+  </main>
 
   <footer><div class="wrap">정산말끔 · 본 문서는 사실관계 정리 도구입니다. 법률 검토를 받지 않았고, 법률 자문이 아니며 법률 대리를 하지 않습니다. · <a href="../">← 서비스 소개</a></div></footer>
 

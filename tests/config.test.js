@@ -210,3 +210,16 @@ test('모든 페이지가 파비콘을 가리키고 그 파일이 있다', () =>
     assert.match(read(path.join(path.dirname(page), icon[1])), /^<svg /, page);
   }
 });
+
+test('바깥에서 불러오는 스크립트는 버전과 내용(integrity)을 고정한다', () => {
+  let count = 0;
+  for (const page of ['index.html', ...SERVICES.map((s) => s + '/index.html'), 'aedo/app.html', 'jasan/app/index.html', 'jeongsan/app/index.html', 'sangjo/calc.html']) {
+    for (const [tag, url] of read(page).matchAll(/<script\b[^>]*src="(https?:[^"]+)"[^>]*>/g)) {
+      count++;
+      assert.match(url, /^https:.*-\d+\.\d+\.\d+\//, page);
+      assert.match(tag, / integrity="sha384-[A-Za-z0-9+/]{64}"/, page);
+      assert.match(tag, / crossorigin="anonymous"/, page);
+    }
+  }
+  assert.strictEqual(count, 1);
+});

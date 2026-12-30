@@ -103,3 +103,29 @@ test('오류와 결과가 나오는 칸은 화면 낭독기에 알린다', () =>
   assert.doesNotMatch(shared.match(/\.success \{[^}]*\}/)[0], /display:\s*none/);
   assert.doesNotMatch(read('lawcheck/index.html').match(/#lawcheck-result \{[^}]*\}/)[0], /display:\s*none/);
 });
+
+// label 로 감싸거나 for 로 잇거나 aria-label 을 단 입력칸만 이름이 있는 것으로 본다.
+// 안내 글(placeholder)은 값을 넣으면 사라져 이름이 될 수 없다.
+test('모든 입력칸에 이름이 있다', () => {
+  const files = ['index.html', ...LANDINGS, ...TOOLS, 'aedo/app.js', 'jasan/app/app.js', 'jeongsan/app/app.js', 'shared/form.js', 'shared/lawcheck-tool.js'];
+  let count = 0;
+  for (const file of files) {
+    const source = read(file);
+    for (const m of source.matchAll(/<(?:input|select|textarea)\b[^>]*>/g)) {
+      count++;
+      const before = source.slice(0, m.index);
+      const wrapped = before.lastIndexOf('<label') > before.lastIndexOf('</label>');
+      const id = (m[0].match(/\sid="([^"]+)"/) || [])[1];
+      assert.ok(wrapped || / aria-label="[^"]+"/.test(m[0]) || (id && source.includes(`for="${id}"`)), `${file}: ${m[0]}`);
+    }
+  }
+  assert.ok(count > 25, '입력칸을 찾지 못했다');
+});
+
+test('모든 페이지에 본문 영역(main)이 하나 있다', () => {
+  for (const page of ['index.html', ...LANDINGS, ...TOOLS]) {
+    const html = read(page);
+    assert.strictEqual((html.match(/<main\b/g) || []).length, 1, page);
+    assert.match(html, /<\/header>\s*<main\b[\s\S]*<\/main>\s*(<footer|<script)/, page);
+  }
+});

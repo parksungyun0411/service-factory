@@ -6,6 +6,11 @@ compatibility_date = "2026-06-01"
 # 점검 요청을 받을 페이지의 출처. 페이지를 다른 주소에 올리면 함께 바꾼다.
 ALLOWED_ORIGIN = "https://parksungyun0411.github.io"
 
-# id 없이 두면 첫 배포 때 wrangler가 네임스페이스를 만들어 연결한다
-[[kv_namespaces]]
-binding = "RATE_LIMIT"
+# 하루 점검 횟수를 세는 Durable Object (src/ratelimit.js)
+[[durable_objects.bindings]]
+name = "RATE_LIMITER"
+class_name = "RateLimiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RateLimiter"]

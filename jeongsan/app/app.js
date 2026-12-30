@@ -20,6 +20,8 @@ const state = { headers: [], rows: [], mapping: {}, lastResult: null, period: ''
 const $ = (id) => document.getElementById(id);
 function show(step) { $(`step-${step}`).hidden = false; }
 function setMsg(id, text, isError) { const el = $(id); el.textContent = text; el.classList.toggle('error', !!isError); }
+// 파일이나 입력이 바뀌면 앞의 결과는 맞지 않으므로 치운다
+function clearResult() { state.lastResult = null; $('step-result').hidden = true; }
 
 // --- 업로드 ---
 const drop = $('drop');
@@ -27,24 +29,33 @@ const fileInput = $('file-input');
 ['dragover', 'dragleave', 'drop'].forEach((ev) =>
   drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.toggle('drag', ev === 'dragover'); }));
 drop.addEventListener('drop', (e) => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
-fileInput.addEventListener('change', () => { const f = fileInput.files[0]; if (f) handleFile(f); });
+fileInput.addEventListener('change', () => {
+  const f = fileInput.files[0];
+  fileInput.value = ''; // 비워 두어야 고쳐서 저장한 같은 이름의 파일을 다시 고를 수 있다
+  if (f) handleFile(f);
+});
 
+let latestFile = null;
 async function handleFile(file) {
-  state.fileName = file.name;
+  latestFile = file;
+  clearResult();
+  $('step-mapping').hidden = true;
+  $('step-config').hidden = true;
   try {
     const buf = await file.arrayBuffer();
+    if (file !== latestFile) return; // 읽는 동안 다른 파일을 골랐다
     const { headers, rows } = readWorkbook(buf);
     if (!rows.length) { setMsg('upload-msg', '빈 파일이거나 읽을 행이 없습니다.', true); return; }
+    state.fileName = file.name;
     state.headers = headers;
     state.rows = rows;
-    state.lastResult = null;
-    $('step-result').hidden = true;
     setMsg('upload-msg', `${rows.length}행 / ${headers.length}열을 읽었습니다.`, false);
     state.mapping = autoDetectColumns(headers);
     renderMapping();
     show('mapping'); show('config');
     validateMapping();
   } catch (err) {
+    if (file !== latestFile) return;
     setMsg('upload-msg', `파일을 읽지 못했습니다: ${err.message}`, true);
   }
 }
@@ -64,7 +75,7 @@ function renderMapping() {
       if (state.mapping[field.key] === h) opt.selected = true;
       select.appendChild(opt);
     }
-    select.addEventListener('change', () => { state.mapping[field.key] = select.value || null; validateMapping(); });
+    select.addEventListener('change', () => { state.mapping[field.key] = select.value || null; clearResult(); validateMapping(); });
     label.appendChild(select);
     container.appendChild(label);
   }
@@ -79,6 +90,7 @@ function validateMapping() {
 }
 
 // --- 분석 ---
+$('step-config').addEventListener('input', clearResult);
 $('run-btn').addEventListener('click', () => {
   if (!validateMapping()) return;
   const config = {

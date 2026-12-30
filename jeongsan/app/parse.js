@@ -11,6 +11,7 @@ export function decodeText(bytes) {
 }
 
 export function readWorkbook(arrayBuffer) {
+  if (typeof XLSX === 'undefined') throw new Error('엑셀을 읽는 스크립트(SheetJS)를 불러오지 못했습니다. 인터넷 연결을 확인하고 페이지를 새로 고쳐 주세요.');
   const bytes = new Uint8Array(arrayBuffer);
   // xlsx는 zip(PK), xls는 OLE(D0 CF)로 시작한다. 나머지는 글자 파일이다.
   const isExcel = (bytes[0] === 0x50 && bytes[1] === 0x4b) || (bytes[0] === 0xd0 && bytes[1] === 0xcf);

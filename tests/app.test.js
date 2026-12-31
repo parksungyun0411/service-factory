@@ -147,6 +147,9 @@ test('화면에 계산 기준과 토요일·공휴일 규정을 적는다', () =
   assert.match(note, /안 날/);
   assert.match(note, /토요일이나 공휴일이면 다음 날까지/);
   assert.match(note, /사망신고는 안 날을 첫날로 넣어 세고/);
+  // 화면의 기한 확인 날짜는 README 출처 절에 적은 날짜와 같아야 한다
+  const [, checked] = read('../README.md').match(/## 법·제도 정보 출처\n\n(2026년 [^.]*?까지) 확인했다/);
+  assert.ok(read('app.html').includes(`기한은 ${checked} 확인한 내용이니`), checked);
 });
 
 test("'모름'으로 둔 자동차·부동산·사업자 할 일은 목록에 없다는 것을 결과에 알린다", () => {

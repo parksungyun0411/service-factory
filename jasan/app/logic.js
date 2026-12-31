@@ -1,6 +1,7 @@
 // 유언이후: 순수 로직 (브라우저 전역 + Node require 듀얼 동작)
 
-const ACTION_PRIORITY = { refund: 0, inherit: 1, cancel: 2, stop: 3 };
+// 카드를 해지하기 전에 연결된 자동결제부터 멈추도록 stop 을 cancel 앞에 둔다
+const ACTION_PRIORITY = { refund: 0, inherit: 1, stop: 2, cancel: 3 };
 
 // selections: { [categoryId]: { items: string[], others: string[] } }
 // → 액션 우선순위로 정렬된 카테고리 그룹 배열

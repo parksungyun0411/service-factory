@@ -11,7 +11,7 @@ export const formatWon = (n) => (n == null ? '' : Number(n).toLocaleString());
 // 정산서에 적힌 날짜 중 가장 이른 날과 늦은 날. 날짜를 읽지 못하면 빈 문자열.
 export function settlementPeriod(records) {
   const dates = records
-    .map((r) => /(\d{4})\D{0,2}(\d{1,2})\D{0,2}(\d{1,2})/.exec(r.date))
+    .map((r) => /(\d{4})(\d{2})(\d{2})/.exec(r.date) ?? /(\d{4})\D{1,2}(\d{1,2})\D{1,2}(\d{1,2})/.exec(r.date))
     .filter(Boolean)
     .map(([, y, m, d]) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`)
     .sort();

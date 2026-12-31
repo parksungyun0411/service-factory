@@ -39,6 +39,9 @@ test('settlementPeriod: 표기가 달라도 가장 이른 날과 늦은 날을 �
   const records = ['2026-01-15', '2026.1.3', '20260120', '2026년 1월 9일', '', '합계'].map((date) => ({ date }));
   assert.equal(settlementPeriod(records), '2026-01-03 ~ 2026-01-20');
   assert.equal(settlementPeriod([{ date: '' }]), '');
+  // 월까지만 적힌 날짜는 '12'를 1월 2일로 나누어 읽지 않는다
+  for (const date of ['2026-12', '202612', '2026년 12월']) assert.equal(settlementPeriod([{ date }]), '', date);
+  assert.equal(settlementPeriod([{ date: '2026. 12. 3. 18:20' }]), '2026-12-03 ~ 2026-12-03');
 });
 
 test('renderReportHTML: 기간과 대조하지 못한 행 수를 적고, 모르는 금액은 0으로 쓰지 않는다', () => {

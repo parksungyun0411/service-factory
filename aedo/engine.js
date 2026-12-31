@@ -21,15 +21,18 @@
     return new Date(year, month + 1, 0).getDate();
   }
 
-  // 민법 제157조(초일 불산입)·제160조(역에 의한 계산): N개월 뒤 같은 날에 만료하고,
-  // 그 달에 같은 날이 없거나 사망일이 그 달 말일이면 N개월 뒤 달의 말일에 만료한다.
-  // fromMonthEnd 는 '사망일이 속한 달의 말일부터 N개월' 기한이다.
+  // start 는 첫날을 정하는 방법이다.
+  //   nextDay: 다음 날부터 센다(민법 제157조 초일 불산입)
+  //   sameDay: 그날을 첫날로 넣어 센다(가족관계등록법 제37조)
+  //   monthEnd: 사망일이 속한 달의 말일부터 세므로 다음 달 1일이 첫날이다
+  // 마지막 날은 N개월 뒤 달에서 첫날과 같은 날의 전날이고, 같은 날이 없으면 그 달 말일이다(민법 제160조).
   // 제161조(말일이 토요일·공휴일이면 다음 날 만료)는 반영하지 않아 실제 기한보다 이를 수 있다.
-  function deadlineDate(deathDate, months, fromMonthEnd) {
+  function deadlineDate(deathDate, months, start) {
     var y = deathDate.getFullYear(), m = deathDate.getMonth(), d = deathDate.getDate();
-    var last = lastDayOfMonth(y, m + months);
-    var day = fromMonthEnd || d === lastDayOfMonth(y, m) ? last : Math.min(d, last);
-    return new Date(y, m + months, day);
+    var first = start === 'monthEnd' ? new Date(y, m + 1, 1) : new Date(y, m, start === 'sameDay' ? d : d + 1);
+    var last = lastDayOfMonth(first.getFullYear(), first.getMonth() + months);
+    var day = first.getDate() > last ? last : first.getDate() - 1;
+    return new Date(first.getFullYear(), first.getMonth() + months, day);
   }
 
   function ddayFrom(today, deadline) {
@@ -65,7 +68,7 @@
       .map(function (t) {
         var dd = t.deadlineMonths == null
           ? null
-          : ddayFrom(today, deadlineDate(deathDate, t.deadlineMonths, t.deadlineFromMonthEnd));
+          : ddayFrom(today, deadlineDate(deathDate, t.deadlineMonths, t.deadlineStart));
         return {
           id: t.id, title: t.title, what: t.what, where: t.where,
           documents: t.documents, source: t.source, severity: t.severity,

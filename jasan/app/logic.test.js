@@ -48,7 +48,7 @@ test("빈 선택(items·others 모두 빈) 카테고리는 제외", () => {
 });
 
 test("ACTION_PRIORITY 값 확인", () => {
-  assert.deepStrictEqual(ACTION_PRIORITY, { refund: 0, inherit: 1, cancel: 2, stop: 3 });
+  assert.deepStrictEqual(ACTION_PRIORITY, { refund: 0, inherit: 1, stop: 2, cancel: 3 });
 });
 
 const { serializeSelections, deserializeSelections } = require("./logic.js");
@@ -85,4 +85,10 @@ test("같은 이름이 items와 others에 모두 있으면 한 번만 entries에
   const sel = { bank: { items: ["KB국민은행"], others: ["KB국민은행"] } };
   const groups = buildTaskList(sel, FIXTURE);
   assert.deepStrictEqual(groups[0].entries.map((e) => e.name), ["KB국민은행"]);
+});
+
+test("카드에 연결된 자동결제부터 멈추도록 구독이 카드 해지보다 먼저 나온다", () => {
+  const { CATEGORIES } = require("./data.js");
+  const all = Object.fromEntries(CATEGORIES.map((c) => [c.id, { items: ["가"], others: [] }]));
+  assert.deepStrictEqual(buildTaskList(all, CATEGORIES).map((g) => g.categoryId), ["insurance", "bank", "subscription", "card"]);
 });

@@ -13,26 +13,26 @@
   return [
     {
       id: 'report-death', title: '사망신고', severity: 'high',
-      deadlineMonths: 1, deadlineFromKnowing: true, deadlineLabel: '사망 사실을 안 날부터 1개월 이내',
-      what: '고인의 사망을 공식 등록합니다. 이후 거의 모든 절차의 출발점입니다.',
+      deadlineMonths: 1, deadlineStart: 'sameDay', deadlineFromKnowing: true, deadlineLabel: '사망 사실을 안 날부터 1개월 이내 (안 날을 첫날로 셈)',
+      what: '고인의 사망을 공식 등록합니다. 이후 거의 모든 절차의 출발점입니다. 신고기간은 신고할 일이 생긴 날부터 세므로(가족관계의 등록 등에 관한 법률 제37조) 안 날이 12월 10일이면 1월 9일까지로 계산합니다. 기한이 가까우면 마지막 날을 시·구청에 확인하세요.',
       where: '시·구청이나 읍·면 사무소, 또는 고인 주민등록지의 동 주민센터에 방문하거나 우편으로 신고. 2026년 12월 30일에 확인한 정부24와 대법원 전자가족관계등록시스템 안내에는 인터넷 사망신고가 없었으니, 바뀐 점이 없는지 두 곳에서 확인하세요.',
       documents: ['사망진단서(또는 시체검안서) 원본', '신고인 신분증(우편이면 사본)', '고인 가족관계 확인 서류'],
-      source: { label: '가족관계의 등록 등에 관한 법률 제84조', url: 'https://www.law.go.kr/법령/가족관계의등록등에관한법률/제84조' },
+      source: { label: '가족관계의 등록 등에 관한 법률 제84조·제37조', url: 'https://www.law.go.kr/법령/가족관계의등록등에관한법률/제84조' },
       appliesIf: always
     },
     {
       id: 'safe-inheritance', title: '안심상속 원스톱 서비스(사망자 재산 통합조회)', severity: 'normal',
-      // 행정안전부 예규 개정으로 2026-12-30부터 1년 → 2년. 이미 1년이 지난 경우의 경과 규정은 확인하지 못했다.
-      deadlineMonths: 24, deadlineFromMonthEnd: true, deadlineLabel: '사망일이 속한 달의 말일부터 2년 이내 (행정안전부 발표 기준, 2026년 12월 30일부터)',
+      // 행정안전부예규 제403호로 2026-12-30부터 1년 → 2년. 부칙에는 시행일만 있고 이미 1년이 지난 경우의 규정은 없다.
+      deadlineMonths: 24, deadlineStart: 'monthEnd', deadlineLabel: '사망일이 속한 달의 말일부터 2년 이내 (2026년 12월 30일부터)',
       what: '고인의 금융·부동산·자동차·세금·연금 등 재산과 채무를 한 번에 조회 신청합니다. 빚이 있는지 확인하는 데 필요하니 상속포기 기한(3개월)이 지나기 전에 신청하세요. 2026년 12월 30일에 확인한 정부24 안내에는 기한이 아직 1년으로 적혀 있었습니다. 말일부터 이미 1년이 지났다면 신청할 수 있는지 정부24나 주민센터에 먼저 확인하세요.',
       where: '주민센터 또는 정부24 안심상속 원스톱 서비스',
       documents: ['신청인 신분증', '상속인 자격 확인 서류(가족관계증명서 등)'],
-      source: { label: '행정안전부 발표(2026. 12. 13.), KDI 경제교육·정보센터', url: 'https://eiec.kdi.re.kr/policy/materialView.do?num=291276&topic=L' },
+      source: { label: '행정안전부예규 제403호 제6조', url: 'https://www.law.go.kr/행정규칙/사망자및피후견인등재산조회통합처리에관한기준' },
       appliesIf: always
     },
     {
       id: 'renounce', title: '상속포기 / 한정승인', severity: 'high',
-      deadlineMonths: 3, deadlineFromKnowing: true, deadlineLabel: '상속개시 있음을 안 날부터 3개월 이내',
+      deadlineMonths: 3, deadlineStart: 'nextDay', deadlineFromKnowing: true, deadlineLabel: '상속개시 있음을 안 날부터 3개월 이내',
       what: '고인의 빚이 재산보다 많을 수 있으면 상속포기 또는 한정승인을 가정법원에 신고합니다. 기한을 넘기면 원칙적으로 단순승인으로 보아 빚까지 물려받을 수 있습니다. 빚이 더 많다는 사실을 중대한 과실 없이 몰랐다면 그 사실을 안 날부터 3개월 안에 한정승인을 할 수 있고, 상속인이 미성년일 때 단순승인한 경우에는 성년이 된 뒤에도 한정승인을 할 수 있는 규정이 따로 있습니다. 내가 상속을 포기하면 빚은 함께 상속받는 사람이나 다음 순위 상속인(고인의 부모, 형제자매, 4촌 이내 친척 등)에게 넘어갈 수 있으니 가족에게 알리고 함께 정하세요.',
       caution: caution('예금·보험·차량·부동산 같은 상속재산을 찾거나 팔지 마세요.'),
       where: '고인 주소지 관할 가정법원',
@@ -51,7 +51,7 @@
     },
     {
       id: 'inheritance-tax', title: '상속세 신고·납부', severity: 'high',
-      deadlineMonths: 6, deadlineFromMonthEnd: true, deadlineLabel: '사망일이 속한 달의 말일부터 6개월 이내',
+      deadlineMonths: 6, deadlineStart: 'monthEnd', deadlineLabel: '사망일이 속한 달의 말일부터 6개월 이내',
       what: '상속재산이 공제 한도를 넘으면 상속세를 신고·납부해야 합니다. 한도 이하라도 확인이 필요합니다. 고인이나 상속인이 외국에 주소를 두었다면 기한은 말일부터 9개월입니다(상속세 및 증여세법 제67조).',
       where: '국세청 홈택스 또는 고인 주소지 관할 세무서',
       documents: ['상속재산 명세', '가족관계증명서', '재산·부채 증빙'],
@@ -60,7 +60,7 @@
     },
     {
       id: 'income-tax', title: '고인의 종합소득세 신고', severity: 'normal',
-      deadlineMonths: 6, deadlineFromMonthEnd: true, deadlineLabel: '사망일이 속한 달의 말일부터 6개월 이내',
+      deadlineMonths: 6, deadlineStart: 'monthEnd', deadlineLabel: '사망일이 속한 달의 말일부터 6개월 이내',
       what: '고인에게 신고할 소득이 있었다면 그해 1월 1일부터 사망일까지의 소득을 상속인이 신고합니다. 사업자가 아니어도 신고할 소득이 있었다면 해당합니다. 1월 1일에서 5월 31일 사이에 돌아가셨고 전년도 소득을 아직 신고하지 않았다면 전년도분도 같은 기한까지 신고합니다. 상속인이 그 전에 출국하면 출국일 전날까지입니다. 신고 대상인지는 세무서에 확인하세요.',
       where: '국세청 홈택스 또는 관할 세무서',
       documents: ['고인의 소득 증빙', '가족관계증명서', '신고인 신분증'],
@@ -97,7 +97,7 @@
     },
     {
       id: 'car-transfer', title: '자동차 이전·말소 등록', severity: 'high',
-      deadlineMonths: 6, deadlineFromMonthEnd: true, deadlineLabel: '사망일이 속한 달의 말일부터 6개월 이내',
+      deadlineMonths: 6, deadlineStart: 'monthEnd', deadlineLabel: '사망일이 속한 달의 말일부터 6개월 이내',
       what: '고인 명의 차량을 상속인 명의로 이전하거나 말소 등록합니다. 정당한 사유 없이 이전등록을 신청하지 않으면 처벌받을 수 있습니다(자동차관리법 제80조제1호).',
       caution: caution('차를 팔거나 폐차하거나 명의를 옮기지 마세요.'),
       where: '차량등록사업소 또는 시·군·구청 차량등록 부서',
@@ -116,7 +116,7 @@
     },
     {
       id: 'property-registration', title: '부동산 상속등기 · 취득세', severity: 'normal',
-      deadlineMonths: 6, deadlineFromMonthEnd: true, deadlineLabel: '취득세는 사망일이 속한 달의 말일부터 6개월 이내',
+      deadlineMonths: 6, deadlineStart: 'monthEnd', deadlineLabel: '취득세는 사망일이 속한 달의 말일부터 6개월 이내',
       what: '고인 명의 부동산을 상속인 명의로 등기하고 취득세를 신고·납부합니다. 외국에 주소를 둔 상속인이 있으면 취득세 기한은 말일부터 9개월입니다.',
       // 대법원 82도2421: 공동상속인이 협의해 상속재산을 분할한 것도 처분행위로 보았다
       caution: caution('부동산을 팔거나 상속재산 분할협의를 하지 마세요. 분할협의를 상속재산의 처분으로 본 판결도 있습니다(대법원 82도2421).'),

@@ -9,12 +9,46 @@ export const TYPE_LABELS = {
 export const formatWon = (n) => (n == null ? '' : Number(n).toLocaleString());
 
 // 정산서에 적힌 날짜 중 가장 이른 날과 늦은 날. 날짜를 읽지 못하면 빈 문자열.
+// 없는 날짜(13월, 2월 30일)면 null
+function isoDay(y, m, d) {
+  const date = new Date(Date.UTC(y, m - 1, d));
+  return date.getUTCMonth() === m - 1 && date.getUTCDate() === Number(d) ? date.toISOString().slice(0, 10) : null;
+}
+
+const FULL_DAY = String.raw`\d{4}(?:\d{4}|\s*[-./년]\s*\d{1,2}\s*[-./월]\s*\d{1,2}[.일]?)`;
+
+function readDay(text) {
+  if (!new RegExp(`^${FULL_DAY}$`).test(text)) return null;
+  return isoDay(...(/^\d{8}/.test(text) ? [text.slice(0, 4), text.slice(4, 6), text.slice(6)] : text.match(/\d+/g)));
+}
+
+// 날짜 칸을 [첫날, 끝날]로 읽는다. 뜻을 하나로 정할 수 없으면 null 이다.
+function readDateCell(cell) {
+  const text = cell
+    .replace(/\([월화수목금토일]\)|\(?[월화수목금토일]요일\)?/g, '')
+    .replace(/(?:T|\s)\s*(?:오[전후]\s*)?\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:\s*[AP]M|Z|[+-]\d{2}:?\d{2})?/gi, '')
+    .trim();
+  const [, first, mark, last] = new RegExp(`^(${FULL_DAY})(?:(\\s*(?:[~\\u223c\\u301c\\uff5e\\u2013\\u2014-]|부터)\\s*)(.+?)(?:까지)?)?$`).exec(text) ?? [];
+  const start = first && readDay(first);
+  if (!start) return null;
+  if (!last) return [start, start];
+  let end = readDay(last);
+  const short = /^(?:(\d{1,2})\s*[-./월]\s*)?(\d{1,2})[.일]?$/.exec(last);
+  // '2026-12-01-07'은 하이픈이 기간인지 날짜의 일부인지 알 수 없어 읽지 않는다
+  if (short && (mark !== '-' || /[./년]/.test(first))) {
+    const [y, m] = start.split('-').map(Number);
+    const month = Number(short[1] ?? m);
+    end = isoDay(month < m ? y + 1 : y, month, short[2]); // 12월 29일부터 1월 4일이면 해를 넘긴 것이다
+  }
+  return end && end >= start ? [start, end] : null;
+}
+
+// 읽지 못한 날짜가 하나라도 있으면 틀린 기간을 적지 않도록 비워 둔다. 숫자가 없는 칸(빈 칸, '합계')은 건너뛴다.
 export function settlementPeriod(records) {
-  const dates = records
-    .flatMap((r) => [...String(r.date ?? '').matchAll(/(\d{4})(?:(\d{2})(\d{2})|\D{1,2}(\d{1,2})\D{1,2}(\d{1,2}))/g)])
-    .map(([, y, m2, d2, m = m2, d = d2]) => `${y}-${m.padStart(2, '0')}-${d.padStart(2, '0')}`)
-    .sort();
-  return dates.length ? `${dates[0]} ~ ${dates.at(-1)}` : '';
+  const cells = records.map((r) => r.date ?? '').filter((date) => /\d/.test(date)).map(readDateCell);
+  if (!cells.length || cells.includes(null)) return '';
+  const days = cells.flat().sort();
+  return `${days[0]} ~ ${days.at(-1)}`;
 }
 
 export function uncheckedNote(summary) {

@@ -171,7 +171,7 @@ npm install
 npm test   # vitest
 ```
 
-2026년 12월 31일에 실행했을 때 루트 161개, Worker 45개가 모두 통과했다.
+2026년 12월 31일에 실행했을 때 루트 163개, Worker 45개가 모두 통과했다.
 
 GitHub Actions(`.github/workflows/ci.yml`)도 `main` push와 PR마다 두 테스트를 실행한다. 비밀값은 쓰지 않는다.
 

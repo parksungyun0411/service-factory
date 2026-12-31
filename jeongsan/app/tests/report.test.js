@@ -39,13 +39,59 @@ test('settlementPeriod: 표기가 달라도 가장 이른 날과 늦은 날을 �
   const records = ['2026-01-15', '2026.1.3', '20260120', '2026년 1월 9일', '', '합계'].map((date) => ({ date }));
   assert.equal(settlementPeriod(records), '2026-01-03 ~ 2026-01-20');
   assert.equal(settlementPeriod([{ date: '' }]), '');
-  // 한 칸에 기간이 통째로 적혀 있으면 끝나는 날도 읽는다
-  for (const date of ['2026-12-01 ~ 2026-12-15', '2026.12.1~2026.12.15', '20261201-20261215']) {
-    assert.equal(settlementPeriod([{ date }]), '2026-12-01 ~ 2026-12-15', date);
-  }
   // 월까지만 적힌 날짜는 '12'를 1월 2일로 나누어 읽지 않는다
   for (const date of ['2026-12', '202612', '2026년 12월']) assert.equal(settlementPeriod([{ date }]), '', date);
   assert.equal(settlementPeriod([{ date: '2026. 12. 3. 18:20' }]), '2026-12-03 ~ 2026-12-03');
+});
+
+test('settlementPeriod: 한 칸에 적힌 기간은 구분자, 연도·월 생략, 공백이 달라도 끝나는 날까지 읽는다', () => {
+  const day = {
+    '.': (y, m, d) => [y, m, d].filter(Boolean).join('.'),
+    '. ': (y, m, d) => [y, m, d].filter(Boolean).join('. ') + '.',
+    '/': (y, m, d) => [y, m, d].filter(Boolean).join('/'),
+    '-': (y, m, d) => [y, m, d].filter(Boolean).join('-'),
+    '한글': (y, m, d) => [y && `${y}년`, m && `${m}월`, `${d}일`].filter(Boolean).join(' '),
+    '붙여 씀': (y, m, d) => [y, m, d].filter(Boolean).join(''),
+  };
+  // [끝 날짜, 연도를 생략할 수 있는지, 월도 생략할 수 있는지]
+  const ends = [[['2026', '12', '07'], true, true], [['2027', '01', '04'], true, false], [['2027', '12', '29'], false, false]];
+  let read = 0, blank = 0;
+  for (const [style, write] of Object.entries(day)) {
+    for (const mark of ['~', '-', '\u2013']) for (const gap of ['', ' ']) for (const [[y, m, d], noYear, noMonth] of ends) {
+      const forms = [write(y, m, d), noYear && write('', m, d), noMonth && write('', '', d)].filter(Boolean);
+      forms.forEach((end, omitted) => {
+        const date = `${write('2026', '12', '01')}${gap}${mark}${gap}${end}`;
+        // 하이픈이 날짜 구분자인지 기간 구분자인지 알 수 없거나, 붙여 쓴 '1207'처럼 나눌 곳을 알 수 없으면 비워 둔다
+        const unclear = omitted > 0 && ((mark === '-' && !gap && ['-', '붙여 씀'].includes(style)) || (style === '붙여 씀' && omitted === 1));
+        assert.equal(settlementPeriod([{ date }]), unclear ? '' : `2026-12-01 ~ ${y}-${m}-${d}`, `${style}: ${date}`);
+        unclear ? blank++ : read++;
+      });
+    }
+  }
+  assert.deepEqual([read, blank], [200, 16]);
+});
+
+test('settlementPeriod: 해를 넘기거나 시각·요일이 붙은 기간을 읽고, 읽을 수 없는 칸이 있으면 비워 둔다', () => {
+  const period = (...dates) => settlementPeriod(dates.map((date) => ({ date })));
+  for (const [date, expected] of [
+    ['2026.12.29~01.04', '2026-12-29 ~ 2027-01-04'],
+    ['2026년 12월 29일부터 1월 4일까지', '2026-12-29 ~ 2027-01-04'],
+    ['2026.12.29 ~ 2027.01.04', '2026-12-29 ~ 2027-01-04'],
+    ['2026-12-01(화) ~ 12-07(월)', '2026-12-01 ~ 2026-12-07'],
+    ['2026-12-01 00:00 ~ 2026-12-07 23:59:59', '2026-12-01 ~ 2026-12-07'],
+    ['2026. 12. 1. 오후 6:20:00', '2026-12-01 ~ 2026-12-01'],
+    ['2026-12-01T09:00:00+09:00', '2026-12-01 ~ 2026-12-01'],
+    ['2026/12/1 6:20 PM', '2026-12-01 ~ 2026-12-01'],
+    ['2026년 12월 1일 화요일', '2026-12-01 ~ 2026-12-01'],
+    ['2026.12.01\uff5e12.07', '2026-12-01 ~ 2026-12-07'], // 한글 입력기의 전각 물결표
+  ]) assert.equal(period(date), expected, date);
+  for (const date of [
+    '12.01~12.07', '26.12.01~26.12.07', '2026.12.01~26.12.07', '2026.12~2027.01', '2026.12.01~', '~2026.12.07',
+    '2026.12.07~12.01', '2026.12.29~04', '2026.12.07 ~ 2026.12.01', '2026.13.01', '2026.02.30', '2026.12.01~12.32',
+    '2026-12-01-12-07', '2026.12.01, 2026.12.07',
+  ]) assert.equal(period(date), '', date);
+  assert.equal(period('2026.12.08~12.14', '2026.12.01~12.07', '합계', ''), '2026-12-01 ~ 2026-12-14');
+  assert.equal(period('2026.12.01~12.07', '12.08~12.14'), '');
 });
 
 test('renderReportHTML: 기간과 대조하지 못한 행 수를 적고, 모르는 금액은 0으로 쓰지 않는다', () => {

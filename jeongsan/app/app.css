@@ -4,7 +4,7 @@
 .dropzone { display: block; border: 2px dashed var(--line); border-radius: var(--radius); padding: 40px 20px; text-align: center; color: var(--muted); cursor: pointer; }
 .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
 .visually-hidden:focus-visible + .dropzone { outline: 3px solid var(--accent); outline-offset: 3px; }
-.msg { margin-top: 10px; font-size: 14px; color: var(--muted); }
+.msg { margin-top: 10px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; }
 .msg.error { color: #ff8a8a; }
 #mapping-fields label, #step-config label { display: block; margin: 10px 0; font-size: 14px; }
 #mapping-fields select, #step-config input { margin-left: 8px; padding: 6px 8px; }
@@ -13,11 +13,15 @@
 .step-panel button:disabled { opacity: .5; cursor: default; }
 .actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }
 table.flags { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-table.flags th, table.flags td { border: 1px solid var(--line); padding: 6px 8px; text-align: right; }
+table.flags th, table.flags td { border: 1px solid var(--line); padding: 6px 8px; text-align: right; white-space: nowrap; }
 table.flags th:first-child, table.flags td:first-child,
 table.flags th:nth-child(2), table.flags td:nth-child(2),
 table.flags th:last-child, table.flags td:last-child { text-align: left; }
-table.flags td:nth-child(3) { white-space: nowrap; }
+table.flags td:nth-child(2), table.flags td:last-child { white-space: normal; overflow-wrap: anywhere; }
+table.flags td:nth-child(2) { min-width: 124px; }
+table.flags td:last-child { min-width: 220px; }
 #result-table { overflow-x: auto; }
+/* 넓은 화면에서는 표를 밀지 않고 볼 수 있게 결과 칸을 넓힌다 */
+@media (min-width: 960px) { #step-result { margin-inline: -100px; } }
 .summary-num { font-size: 24px; font-weight: 800; color: var(--accent); }
 @media print { .step-panel:not(#step-result), .actions, .hero, footer a { display: none; } }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseNumber, autoDetectColumns, normalizeRows } from '../mapping.js';
+import { parseNumber, autoDetectColumns, columnCandidates, normalizeRows } from '../mapping.js';
 
 test('parseNumber: 콤마·원화기호·공백 제거 후 숫자', () => {
   assert.equal(parseNumber('₩1,234'), 1234);
@@ -22,7 +22,7 @@ test('parseNumber: 빈 값·하이픈·숫자아님 → null', () => {
   assert.equal(parseNumber('1만원'), null);
 });
 
-test('autoDetectColumns: 키워드로 컬럼 추측', () => {
+test('autoDetectColumns: 키워드로 열 추측', () => {
   const headers = ['주문번호', '결제일', '주문금액', '중개수수료', '정산금액', '할인전금액', '할인후금액', '비고'];
   const m = autoDetectColumns(headers);
   assert.equal(m.orderId, '주문번호');
@@ -35,7 +35,7 @@ test('autoDetectColumns: 키워드로 컬럼 추측', () => {
 });
 
 test('autoDetectColumns: 매칭 없으면 null', () => {
-  const m = autoDetectColumns(['컬럼A', '컬럼B']);
+  const m = autoDetectColumns(['가', '나']);
   assert.equal(m.orderAmount, null);
   assert.equal(m.commission, null);
 });
@@ -81,4 +81,38 @@ test('autoDetectColumns: 주문번호 열이 없으면 금액이나 날짜 열�
   assert.equal(autoDetectColumns(['Order Date', 'Order Amount']).orderId, null);
   assert.equal(autoDetectColumns(['주문일시', '주문금액']).orderId, null);
   for (const h of ['Order ID', 'order_id', 'Order No.', 'orderNumber']) assert.equal(autoDetectColumns([h]).orderId, h);
+});
+
+function permutations(list) {
+  return list.length < 2 ? [list] : list.flatMap((x, i) => permutations(list.toSpliced(i, 1)).map((rest) => [x, ...rest]));
+}
+
+test('autoDetectColumns: 이름이 같은 열이 있으면 비슷한 열이 어디에 있든 그 열을 고른다', () => {
+  const headers = ['주문번호', '할인 전 주문금액', '할인 후 주문금액', '주문금액', '중개수수료 부가세', '중개수수료(6.8%)', '정산금액'];
+  const orders = permutations(headers);
+  assert.equal(orders.length, 5040);
+  for (const order of orders) {
+    assert.deepEqual(autoDetectColumns(order), {
+      orderId: '주문번호', date: null, orderAmount: '주문금액', commission: '중개수수료(6.8%)', deposit: '정산금액',
+      discountBefore: '할인 전 주문금액', discountAfter: '할인 후 주문금액',
+    }, order.join());
+  }
+  assert.equal(autoDetectColumns(['할인 전 주문금액(원)', '주문금액(원)']).orderAmount, '주문금액(원)');
+});
+
+test('autoDetectColumns: 이름이 같은 열이 없고 비슷한 열이 둘 이상이면 고르지 않고 후보로 알려 준다', () => {
+  for (const [field, ...headers] of [
+    ['orderAmount', '할인 전 주문금액', '할인 후 주문금액'],
+    ['commission', '중개수수료 부가세', '결제수수료'],
+    ['commission', '중개수수료(6.8%)', '중개수수료(9.8%)'],
+    ['commission', '중개수수료', '중개수수료_1'], // SheetJS는 이름이 같은 두 번째 열에 _1을 붙인다
+    ['deposit', '입금예정금액 합계', '정산금액 소계', '실입금 합계'],
+    ['date', '주문일자', '결제일시'],
+    ['orderId', '원주문번호', '주문번호(배달)'],
+  ]) {
+    for (const order of permutations(headers)) {
+      assert.equal(autoDetectColumns(order)[field], null, order.join());
+      assert.deepEqual(columnCandidates(order)[field].toSorted(), headers.filter((h) => !h.startsWith('입금예정')).toSorted(), order.join());
+    }
+  }
 });

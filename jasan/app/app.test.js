@@ -17,8 +17,9 @@ function openApp(saved) {
   });
   const get = (id) => (els[id] = els[id] || element());
   const store = Object.assign({}, saved);
+  const window = element();
   const context = vm.createContext({
-    window: {}, alert() {}, confirm: () => true,
+    window, alert() {}, confirm: () => true,
     localStorage: {
       getItem: (k) => (k in store ? store[k] : null),
       setItem(k, v) { store[k] = String(v); },
@@ -29,7 +30,7 @@ function openApp(saved) {
   for (const file of ["data.js", "logic.js", "app.js"]) {
     vm.runInContext(fs.readFileSync(path.join(__dirname, file), "utf8"), context);
   }
-  return { get, store, focused };
+  return { get, store, focused, window };
 }
 
 const SAVED = {
@@ -100,4 +101,16 @@ test("화면이 바뀌면 새로 나온 제목으로 초점을 옮기고, 처음
   assert.deepStrictEqual(app.focused, ["step1-title", "step2-title", "step1-title"]);
   const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
   for (const id of ["step1-title", "step2-title"]) assert.match(html, new RegExp(`id="${id}" tabindex="-1"`));
+});
+
+test("브라우저 메뉴로 인쇄해도 접어 둔 설명을 모두 펼친다", () => {
+  const app = openApp(SAVED);
+  const cards = [{ open: false }, { open: true }];
+  app.get("task-list").querySelectorAll = () => cards;
+  app.window.handlers.beforeprint();
+  assert.deepStrictEqual(cards, [{ open: true }, { open: true }]);
+});
+
+test("띄어쓰기 없는 긴 이름도 좁은 화면에서 잘리지 않게 줄을 바꾼다", () => {
+  assert.match(fs.readFileSync(path.join(__dirname, "app.css"), "utf8"), /\.task-name \{ min-width: 0; overflow-wrap: anywhere; \}/);
 });

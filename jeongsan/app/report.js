@@ -95,7 +95,7 @@ export function renderReportHTML(result, meta) {
     <td>${esc(f.reason)}</td></tr>`).join('');
   return `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8" />
     <title>정산 점검 리포트</title>
-    <style>body{font-family:sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th,td{border:1px solid #ccc;padding:6px 8px}.big{font-size:22px;font-weight:800}</style>
+    <style>body{font-family:sans-serif;padding:24px;color:#111}table{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}th,td{border:1px solid #ccc;padding:6px 8px;white-space:nowrap}td:nth-child(2),td:last-child{white-space:normal;overflow-wrap:anywhere;min-width:80px}.big{font-size:22px;font-weight:800}</style>
     </head><body>
     <h1>정산 점검 리포트</h1>
     <p>파일: ${esc(meta.fileName)}${meta.period ? ` · 기간: ${esc(meta.period)}` : ''} · 생성: ${esc(meta.generatedAt)}</p>

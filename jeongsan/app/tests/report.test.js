@@ -120,3 +120,10 @@ test('toCSV: 수식으로 읽힐 수 있는 글자 칸은 앞에 작은따옴표
   const quoted = toCSV([{ ...flag, orderId: '=HYPERLINK("a","b")' }]).split('\n')[1];
   assert.ok(quoted.includes(`"'=HYPERLINK(""a"",""b"")"`));
 });
+
+// 종이는 옆으로 밀어 볼 수 없으므로 긴 주문번호가 표를 밀어내지 않아야 한다
+test('renderReportHTML: 유형과 금액은 한 줄로 두고 주문번호와 사유만 줄을 바꾼다', () => {
+  const html = renderReportHTML({ summary: { totalSuspectWon: 0, count: 0, byType: {} }, flags: [] }, { fileName: 'a.csv', period: '', generatedAt: '' });
+  assert.match(html, /th,td\{[^}]*white-space:nowrap/);
+  assert.match(html, /td:nth-child\(2\),td:last-child\{white-space:normal;overflow-wrap:anywhere/);
+});

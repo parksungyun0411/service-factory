@@ -214,7 +214,10 @@ test('띄어쓰기와 표기를 한 가지로 맞춘다', () => {
     if (/test|\.css$/.test(file)) continue;
     const shown = text.replace(/^\s*\/\/.*$|\s\/\/ .*$|\/\*[\s\S]*?\*\//gm, ''); // 코드 주석은 뺀다
     assert.doesNotMatch(shown, particle, file + ': 앞말에 붙여 쓸 조사');
-    assert.doesNotMatch(shown, /중복차감|컬럼|플래그|\d(?:만|억|조)원/, file);
+    // 보조 용언은 띄어 쓴다. 사전에 한 낱말로 오른 말(돌려주다, 살펴보다, 도와드리다 등)은 붙인다
+    const joined = shown.match(/[가-힣]*[아어여해와워려겨쳐져춰둬써떠돼봐꺼켜펴](?:보|봅|봤|봐|본|볼|드리|드려|드린|드릴|드립|주|줍|준|줄|줘|줬|두|둡|둔|둘|둬|뒀|놓|놔)[가-힣]*/g) ?? [];
+    assert.deepEqual(joined.filter((word) => !/^(?:돌려|살펴|도와|물려|손해보험)/.test(word)), [], file + ': 띄어 쓸 보조 용언');
+    assert.doesNotMatch(shown, /떼간|중복차감|컬럼|플래그|\d(?:만|억|조)원/, file);
   }
 });
 

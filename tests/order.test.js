@@ -34,7 +34,7 @@ const PAGES = [
 ];
 // 순서를 말하지만 목록의 순서와는 상관없는 글
 const OUTSIDE = [
-  '무엇부터', '가장 먼저 알려드릴게요', '먼저 써보기 신청', // 소개 제목과 대기자 폼
+  '무엇부터', '가장 먼저 알려 드릴게요', '먼저 써 보기 신청', // 소개 제목과 대기자 폼
   '올리기 전에', // 광고를 올리는 일
   '상속인이 그 전에 출국하면', // 출국하는 사람의 신고 기한
   '정부24나 주민센터에 먼저 확인하세요', // 신청 기한이 지났을 수 있을 때의 확인
@@ -111,12 +111,15 @@ test('소개와 화면의 나열도 실제 목록의 순서와 같다', () => {
   const names = { 'report-death': '사망신고', 'safe-inheritance': '안심상속', renounce: '상속포기', 'inheritance-tax': '상속세' };
   for (const ids of aedoLists()) inOrder(line('aedo/index.html', '기한 순'), ids.filter((id) => names[id]).map((id) => names[id]));
   // 기한이 긴 안심상속이 앞에 오는 까닭을 목록 위에 적는다
-  assert.match(plain(read('aedo/app.html')), /기한이 빠른 순서.*안심상속 조회는.*상속포기.*앞에 둡니다/);
+  assert.match(plain(read('aedo/app.html')), /기한이 빠른 순서.*안심상속 조회는.*상속포기.*앞에 둡니다.*정해지지 않은 일은 맨 뒤.*빨리 할수록 좋은 일/);
 
   const actions = jasanList().map((g) => ({ refund: '환급', stop: '중지', inherit: '승계', cancel: '해지' })[g.action]);
   inOrder(line('jasan/index.html', '한눈에'), actions.map((a) => (a === '중지' ? '멈출' : a)));
   for (const [file, mark] of [['jasan/index.html', '·중지'], ['jasan/app/index.html', '할 일 목록으로'], ['index.html', '항목을 정리']]) {
     inOrder(line(file, mark), actions);
+  }
+  for (const file of ['index.html', 'jasan/index.html', 'jasan/app/index.html', 'README.md']) {
+    for (const [found] of read(file).matchAll(/(?:환급|중지|승계|해지)(?:·(?:환급|중지|승계|해지)){2,}/g)) assert.equal(found, actions.join('·'), file);
   }
   // 고르는 화면은 자산 종류 순서대로 나온다
   const kinds = CATEGORIES.map((c) => ({ insurance: '보험', bank: '은행', card: '카드', subscription: '구독' })[c.id]);

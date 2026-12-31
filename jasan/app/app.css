@@ -57,6 +57,7 @@ main { padding-bottom: 64px; }
 .task-card summary::after { content: "▾"; margin-left: auto; color: var(--muted); }
 .task-card details[open] summary::after { content: "▴"; }
 .done-chk { width: 24px; height: 24px; margin: 17px 0 0 18px; accent-color: var(--accent); }
+.task-name { min-width: 0; overflow-wrap: anywhere; }
 .task-card.done .task-name { text-decoration: line-through; }
 .guide { padding: 0 18px 18px; border-top: 1px solid var(--line); }
 .g-summary { font-size: 15px; margin: 14px 0; }

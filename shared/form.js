@@ -24,7 +24,7 @@ document.querySelectorAll('form.cta-form').forEach((form) => {
       });
       if (res.ok) {
         form.style.display = 'none';
-        success.textContent = '등록 완료! 출시되면 가장 먼저 알려드릴게요.';
+        success.textContent = '등록 완료! 출시되면 가장 먼저 알려 드릴게요.';
         success.focus();
       } else {
         throw new Error('fail');

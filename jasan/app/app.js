@@ -165,9 +165,10 @@
     renderStep1();
     moveTo(1);
   });
-  document.getElementById("print-btn").addEventListener("click", () => {
+  document.getElementById("print-btn").addEventListener("click", () => window.print());
+  // 브라우저 메뉴로 인쇄할 때도 접어 둔 설명을 펼친다
+  window.addEventListener("beforeprint", () => {
     taskList.querySelectorAll(".task-card details").forEach((d) => (d.open = true));
-    window.print();
   });
 
   // ----- init -----

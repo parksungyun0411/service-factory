@@ -1,5 +1,5 @@
 import { readWorkbook } from './parse.js';
-import { autoDetectColumns, normalizeRows } from './mapping.js';
+import { autoDetectColumns, columnCandidates, normalizeRows } from './mapping.js';
 import { configError, runAllChecks } from './rules.js';
 import { toCSV, renderReportHTML, settlementPeriod, uncheckedNote, formatWon, TYPE_LABELS } from './report.js';
 
@@ -56,7 +56,8 @@ async function handleFile(file) {
     validateMapping();
   } catch (err) {
     if (file !== latestFile) return;
-    setMsg('upload-msg', `파일을 읽지 못했습니다: ${err.message}`, true);
+    // SheetJS의 오류는 영어라서 무엇을 확인할지로 바꿔 알린다
+    setMsg('upload-msg', `파일을 읽지 못했습니다. ${/[가-힣]/.test(err.message) ? err.message : '엑셀(.xlsx, .xls)이나 CSV 파일이 맞는지, 암호가 걸려 있지 않은지 확인해 주세요.'}`, true);
   }
 }
 
@@ -82,6 +83,10 @@ function renderMapping() {
 }
 
 function validateMapping() {
+  const candidates = columnCandidates(state.headers);
+  const unsure = FIELDS.filter((f) => !state.mapping[f.key] && candidates[f.key].length > 1)
+    .map((f) => `${f.label}: ${candidates[f.key].join(', ')}`);
+  setMsg('mapping-msg', unsure.length ? `비슷한 열이 여러 개라 고르지 않았습니다. 직접 골라 주세요. ${unsure.join(' / ')}` : '', false);
   const missing = FIELDS.filter((f) => f.required && !state.mapping[f.key]).map((f) => f.label);
   const ok = missing.length === 0;
   $('run-btn').disabled = !ok;
@@ -101,7 +106,7 @@ $('run-btn').addEventListener('click', () => {
   const records = normalizeRows(state.rows, state.mapping);
   const result = runAllChecks(records, config, state.mapping);
   state.lastResult = result;
-  state.period = settlementPeriod(records);
+  state.period = settlementPeriod(records) || (state.mapping.date ? '날짜를 읽지 못해 적지 않음' : '');
   renderResult(result);
   show('result');
   $('step-result').scrollIntoView({ behavior: 'smooth' });

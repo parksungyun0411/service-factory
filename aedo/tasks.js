@@ -88,7 +88,7 @@
     },
     {
       id: 'cancel-subscriptions', title: '휴대폰·구독 등 정기결제 해지', severity: 'normal',
-      deadlineMonths: null, deadlineLabel: '가능한 빨리(불필요한 결제 방지)',
+      deadlineMonths: null, deadlineLabel: '가능한 한 빨리(불필요한 결제 방지)',
       what: '고인 명의 통신·OTT·멤버십 등 자동결제를 해지해 불필요한 청구를 막습니다.',
       where: '각 통신사·서비스 고객센터',
       documents: ['사망 사실 확인 서류', '가입자 관계 확인 서류'],

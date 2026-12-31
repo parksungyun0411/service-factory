@@ -4,6 +4,7 @@ document.querySelectorAll('form.cta-form').forEach((form) => {
   const formId = window.SERVICE_CONFIG.formspree[form.dataset.service];
   const success = form.parentElement.querySelector('.success');
   const btn = form.querySelector('button');
+  const label = btn.textContent;
   // 폼이 연결되지 않았으면 이메일을 적기 전에 알린다
   if (!formId) {
     form.querySelector('input').disabled = true;
@@ -30,7 +31,7 @@ document.querySelectorAll('form.cta-form').forEach((form) => {
       }
     } catch {
       btn.disabled = false;
-      btn.textContent = '대기자 등록';
+      btn.textContent = label;
       success.textContent = '잠시 후 다시 시도해 주세요.';
       // 단추를 막는 동안 사라진 초점을 되돌린다
       if (document.activeElement === document.body) btn.focus();

@@ -85,7 +85,7 @@ function validateMapping() {
   const missing = FIELDS.filter((f) => f.required && !state.mapping[f.key]).map((f) => f.label);
   const ok = missing.length === 0;
   $('run-btn').disabled = !ok;
-  setMsg('config-msg', ok ? '' : `필수 컬럼 미지정: ${missing.join(', ')}`, !ok);
+  setMsg('config-msg', ok ? '' : `꼭 골라야 하는 열: ${missing.join(', ')}`, !ok);
   return ok;
 }
 
@@ -93,8 +93,8 @@ function validateMapping() {
 $('step-config').addEventListener('input', clearResult);
 $('run-btn').addEventListener('click', () => {
   if (!validateMapping()) return;
-  // 숫자가 아닌 글자를 넣으면 value 가 빈 글자로 오므로, 비워 둔 칸(0)과 구분한다
-  const num = (id) => ($(id).validity.badInput ? NaN : Number($(id).value));
+  // 숫자가 아닌 글자를 넣으면 value가 빈 글자로 오므로, 비워 둔 칸(화면의 기본값)과 구분한다
+  const num = (id) => ($(id).validity.badInput ? NaN : Number($(id).value || $(id).defaultValue));
   const config = { agreedRatePct: num('cfg-rate'), otherFixedFee: num('cfg-fixed'), toleranceWon: num('cfg-tol') };
   const error = configError(config);
   if (error) { setMsg('config-msg', error, true); return; }

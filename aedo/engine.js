@@ -63,7 +63,7 @@
 
   function buildTimeline(situation, tasks, today) {
     var deathDate = parseDate(situation.deathDate);
-    return tasks
+    var items = tasks
       .filter(function (t) { return t.appliesIf(situation); })
       .map(function (t) {
         var dd = t.deadlineMonths == null
@@ -78,6 +78,13 @@
         };
       })
       .sort(compareItems);
+    // 기한과 상관없이 다른 일보다 먼저 해야 하는 일(before)은 그 일 바로 앞으로 옮긴다
+    tasks.forEach(function (t) {
+      var from = items.findIndex(function (i) { return i.id === t.id; });
+      var to = items.findIndex(function (i) { return i.id === t.before; });
+      if (to !== -1 && from > to) items.splice(to, 0, items.splice(from, 1)[0]);
+    });
+    return items;
   }
 
   return { parseDate: parseDate, isValidDate: isValidDate, deathDateError: deathDateError, daysBetween: daysBetween, deadlineDate: deadlineDate, ddayFrom: ddayFrom, compareItems: compareItems, buildTimeline: buildTimeline };

@@ -8,6 +8,7 @@
 .msg.error { color: #ff8a8a; }
 #mapping-fields label, #step-config label { display: block; margin: 10px 0; font-size: 14px; }
 #mapping-fields select, #step-config input { margin-left: 8px; padding: 6px 8px; }
+#mapping-fields select { max-width: calc(100% - 8px); }
 .step-panel button { padding: 12px 20px; border: 0; border-radius: 12px; background: var(--accent); color: #0b1a12; font: inherit; font-weight: 700; cursor: pointer; }
 .step-panel button:disabled { opacity: .5; cursor: default; }
 .actions { margin-top: 16px; display: flex; gap: 10px; flex-wrap: wrap; }

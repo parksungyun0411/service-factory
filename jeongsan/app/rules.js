@@ -112,7 +112,7 @@ export function checkDuplicateDeduction(records, config) {
         expected: 0,
         actual: r.commission,
         diff: r.commission,
-        reason: `주문번호 ${r.orderId} 에 수수료 ${r.commission.toLocaleString()}원이 ${count}번째 중복 차감`,
+        reason: `주문번호 ${r.orderId}에서 수수료 ${r.commission.toLocaleString()}원이 또 차감됨(${count}번째)`,
       });
     }
   }

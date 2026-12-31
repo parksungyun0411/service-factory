@@ -71,6 +71,7 @@ test('autoDetectColumns: 비율 열은 금액으로 고르지 않고 더 구체�
   assert.equal(pick(['주문번호', '수수료율(%)', '중개수수료'], 'commission'), '중개수수료');
   assert.equal(pick(['수수료 합계', '중개수수료'], 'commission'), '중개수수료');
   assert.equal(pick(['수수료(%)'], 'commission'), null);
+  assert.equal(pick(['결제수수료', '중개수수료(6.8%)'], 'commission'), '중개수수료(6.8%)'); // 이름에 비율을 적은 금액 열
   assert.equal(pick(['정산금액', '실입금액'], 'deposit'), '실입금액');
   assert.equal(pick(['입금금액'], 'deposit'), '입금금액');
   assert.equal(pick(['지급금액'], 'deposit'), '지급금액');

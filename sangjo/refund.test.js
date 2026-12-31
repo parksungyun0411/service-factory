@@ -104,7 +104,7 @@ test('정기형은 만기 12회부터 계산하고, 그보다 짧으면 부정�
   assert.equal(computeRefund({ perPayment: 30000, totalRounds: 12, currentRound: 3 }).ok, true);
 });
 
-test('총계약대금·낸 금액·환급금이 10억원을 넘으면 입력을 확인하라고 알린다', () => {
+test('총계약대금·낸 금액·환급금이 10억 원을 넘으면 입력을 확인하라고 알린다', () => {
   const over = [
     { perPayment: 1e21, totalRounds: 120, currentRound: 1 },
     { productType: 'irregular', totalContract: 1_000_000_001, paidTotal: 1_000_000 },
@@ -114,7 +114,7 @@ test('총계약대금·낸 금액·환급금이 10억원을 넘으면 입력을 
   for (const input of over) {
     const r = computeRefund(input);
     assert.equal(r.ok, false);
-    assert.match(r.errors.join(' '), /10억원/);
+    assert.match(r.errors.join(' '), /10억 원/);
   }
   assert.equal(computeRefund({ productType: 'irregular', totalContract: 1_000_000_000, paidTotal: 1_000_000 }).ok, true);
 });

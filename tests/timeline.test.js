@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const E = require('../aedo/engine.js');
 
-// 고정 픽스처 (실제 tasks.js와 무관 — 엔진만 검증)
+// 고정 픽스처 (실제 tasks.js와 무관, 엔진만 검증)
 const TASKS = [
   { id: 'always-soon', title: 'A', what: '', where: '', documents: [], source: { label: '', url: '' },
     severity: 'normal', deadlineLabel: '', deadlineMonths: 1, appliesIf: function () { return true; } },

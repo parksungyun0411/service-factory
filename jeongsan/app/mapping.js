@@ -23,8 +23,8 @@ function normalizeHeader(h) {
 }
 
 export function autoDetectColumns(headers) {
-  // '수수료율(%)' 같은 비율 열은 금액이 아니므로 고르지 않는다
-  const norm = headers.map((h) => ({ raw: h, key: normalizeHeader(h) })).filter((h) => !/율|%/.test(h.key));
+  // '수수료율(%)' 같은 비율 열은 금액이 아니므로 고르지 않는다. '중개수수료(6.8%)'처럼 비율을 덧붙인 금액 열은 고른다
+  const norm = headers.map((h) => ({ raw: h, key: normalizeHeader(h) })).filter((h) => !/율|%/.test(h.key.replace(/\d%/g, '')));
   const mapping = {};
   for (const [field, keywords] of Object.entries(FIELD_KEYWORDS)) {
     const hits = keywords.map((kw) => norm.find((h) => h.key.includes(normalizeHeader(kw))));

@@ -27,7 +27,7 @@ function readDateCell(cell) {
     .replace(/\([월화수목금토일]\)|\(?[월화수목금토일]요일\)?/g, '')
     .replace(/(?:T|\s)\s*(?:오[전후]\s*)?\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:\s*[AP]M|Z|[+-]\d{2}:?\d{2})?/gi, '')
     .trim();
-  const [, first, mark, last] = new RegExp(`^(${FULL_DAY})(?:(\\s*(?:[~\\u223c\\u301c\\uff5e\\u2013\\u2014-]|부터)\\s*)(.+?)(?:까지)?)?$`).exec(text) ?? [];
+  const [, first, mark, last] = new RegExp(`^(${FULL_DAY})(?:(\\s*(?:[~\\u223c\\u301c\\uff5e\\u2013\\u2014-]|부터)\\s*)(.+?)(?:\\s*까지)?)?$`).exec(text) ?? [];
   const start = first && readDay(first);
   if (!start) return null;
   if (!last) return [start, start];

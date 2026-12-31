@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 function element() {
   const classes = new Set();
   return {
-    hidden: true, disabled: true, value: '', textContent: '', innerHTML: '', files: [], validity: {}, dataset: {}, children: [], handlers: {},
+    hidden: true, disabled: true, value: '', defaultValue: '', textContent: '', innerHTML: '', files: [], validity: {}, dataset: {}, children: [], handlers: {},
     classList: { toggle(name, on) { if (on) classes.add(name); else classes.delete(name); }, contains: (name) => classes.has(name) },
     addEventListener(type, fn) { this.handlers[type] = fn; },
     appendChild(child) { this.children.push(child); },
@@ -97,7 +97,7 @@ test('화면: 같은 이름의 파일을 다시 고를 수 있게 입력값을 �
   assert.equal(app.$('file-input').value, '');
 });
 
-test('화면: 분석한 뒤 약정 값이나 컬럼을 바꾸면 앞의 결과를 치운다', async () => {
+test('화면: 분석한 뒤 약정 값이나 열을 바꾸면 앞의 결과를 치운다', async () => {
   const app = await openApp();
   await app.pick(app.file('11월.csv', NOVEMBER));
   const column = app.$('mapping-fields').children[0].children[0];
@@ -137,4 +137,15 @@ test('화면: 숫자로 읽지 못한 고정 항목과 허용 오차는 0원으�
     assert.match(app.$('config-msg').textContent, message);
     assert.equal(app.$('step-result').hidden, true);
   }
+});
+
+test('화면: 허용 오차를 비워 두면 0원이 아니라 화면의 기본값으로 계산한다', async () => {
+  const app = await openApp();
+  await app.pick(app.file('11월.csv', '주문번호,결제일,주문금액,중개수수료,정산금액\nA1,2026-11-01,10000,1001,8999'));
+  app.$('cfg-tol').defaultValue = '1';
+  app.analyze();
+  assert.match(app.$('summary').innerHTML, /의심 0건/);
+  app.$('cfg-tol').value = '0';
+  app.analyze();
+  assert.doesNotMatch(app.$('summary').innerHTML, /의심 0건/);
 });

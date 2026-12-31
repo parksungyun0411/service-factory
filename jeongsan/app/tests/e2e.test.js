@@ -70,19 +70,19 @@ test('E2E: A1(정상행)은 플래그 없음', () => {
   assert.equal(a1Flags.length, 0);
 });
 
-test('E2E: toCSV — 헤더 1행 + 데이터 4행', () => {
+test('E2E: toCSV, 헤더 1행 + 데이터 4행', () => {
   const csv = toCSV(result.flags);
   const lines = csv.split('\n').filter((l) => l.length > 0);
   assert.equal(lines.length, 5, 'CSV는 헤더 1행 + 데이터 4행 = 5줄이어야 함');
   assert.equal(lines[0], '유형,주문번호,날짜,주문액,기대값,실제값,차액,사유');
 });
 
-test('E2E: renderReportHTML — 총액 20,000 포함', () => {
+test('E2E: renderReportHTML, 총액 20,000 포함', () => {
   const html = renderReportHTML(result, { fileName: 'sample.csv', generatedAt: '2026-06-22' });
   assert.ok(html.includes('20,000'), '리포트에 20,000 포함되어야 함');
 });
 
-test('E2E: renderReportHTML — 법적 고지 포함', () => {
+test('E2E: renderReportHTML, 법적 고지 포함', () => {
   const html = renderReportHTML(result, { fileName: 'sample.csv', generatedAt: '2026-06-22' });
   assert.ok(html.includes('법률 대리를 하지 않습니다'), '법적 고지 문구가 포함되어야 함');
 });

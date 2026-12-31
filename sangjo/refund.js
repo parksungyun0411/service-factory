@@ -1,7 +1,7 @@
 // 공정위 「선불식 할부계약의 해제에 따른 해약환급금 산정기준 고시」(제2023-14호) 제4조제1항 산식.
 //   해약환급금 = 납입금 누계 − 관리비 누계 − 모집수당 공제액 (음수면 0)
-//   관리비 누계 = 납입금 누계의 5%, 합계 한도 50만원
-//   모집수당 = 총계약대금의 10%, 한도 50만원
+//   관리비 누계 = 납입금 누계의 5%, 합계 한도 50만 원
+//   모집수당 = 총계약대금의 10%, 한도 50만 원
 //   모집수당 공제액 = 모집수당 × 0.75 + 모집수당 × 0.25 × 납입 비율
 //   납입 비율: 정기형은 기 납입 월수/총 납입기간 월수, 부정기형은 기 납입 선수금액/총계약대금
 // 고시의 비율은 사업자가 뗄 수 있는 최대치이므로, 결과는 고시 기준으로 받아야 할 최소 금액이다.
@@ -35,7 +35,7 @@ function readContract(input) {
 export function computeRefund(input) {
   const { errors, totalContract, paid } = readContract(input);
   if (Math.max(totalContract, paid) > MAX_WON || Number(input.actualRefund) > MAX_WON) {
-    errors.push('10억원을 넘는 금액은 계산하지 않습니다. 입력한 금액을 확인해 주세요.');
+    errors.push('10억 원을 넘는 금액은 계산하지 않습니다. 입력한 금액을 확인해 주세요.');
   }
   if (errors.length) return { ok: false, errors };
 

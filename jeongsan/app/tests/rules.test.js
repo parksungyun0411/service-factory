@@ -85,6 +85,7 @@ test('checkDuplicateDeduction: 같은 주문번호 수수료 중복 차감', () 
   assert.equal(flags[0].orderId, 'G1');
   assert.equal(flags[0].type, 'duplicate');
   assert.equal(flags[0].diff, 1000);
+  assert.equal(flags[0].reason, '주문번호 G1에서 수수료 1,000원이 또 차감됨(2번째)');
 });
 
 test('checkDuplicateDeduction: 빈 주문번호/1회 등장은 무시', () => {

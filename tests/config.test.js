@@ -29,7 +29,7 @@ function run(script, config, document, reply, rules) {
 }
 
 function waitlist(formId, reply) {
-  const parts = { input: element(), button: element(), success: element() };
+  const parts = { input: element(), button: element({ textContent: '출시 알림 받기' }), success: element() };
   const form = element({
     dataset: { service: 'sangjo' },
     querySelector: (s) => parts[s],
@@ -94,6 +94,7 @@ test('폼 전송이 실패하면 다시 누를 수 있게 되돌린다', async (
   const f = waitlist('abc123', { ok: false });
   await submit(f.form);
   assert.strictEqual(f.button.disabled, false);
+  assert.strictEqual(f.button.textContent, '출시 알림 받기');
   assert.match(f.success.textContent, /다시 시도/);
   assert.strictEqual(f.button.focused, 1);
 });
@@ -193,12 +194,28 @@ test('허브 첫 화면도 결과가 자문이 아니라고 알린다', () => {
   assert.match(read('index.html'), /법률·세무 검토를 받지 않았고.*자문이 아닙니다/);
 });
 
-test('화면에 나오는 파일에는 줄표와 이모지를 쓰지 않는다', () => {
+test('화면에 나오는 파일에는 이모지를 쓰지 않는다', () => {
   const dirs = ['.', 'aedo', 'jasan', 'jasan/app', 'jeongsan', 'jeongsan/app', 'lawcheck', 'sangjo', 'shared', 'worker/src'];
   const files = dirs.flatMap((dir) => fs.readdirSync(path.join(ROOT, dir))
     .filter((name) => /\.(html|js)$/.test(name) && !name.endsWith('.test.js')).map((name) => path.join(dir, name)));
   assert.ok(files.length > 20);
-  for (const file of files) assert.doesNotMatch(read(file), /—|(?!↗)\p{Extended_Pictographic}/u, file);
+  for (const file of files) assert.doesNotMatch(read(file), /(?!↗)\p{Extended_Pictographic}/u, file);
+});
+
+// 화면, 리포트, README의 글에서 같은 말은 한 가지로 적는다
+test('띄어쓰기와 표기를 한 가지로 맞춘다', () => {
+  const files = fs.readdirSync(ROOT, { recursive: true }).map((file) => file.split(path.sep).join('/'))
+    .filter((file) => /\.(html|js|css|md)$/.test(file) && !/node_modules|^\./.test(file));
+  assert.ok(files.length > 40);
+  const particle = /[A-Za-z0-9)}`'"] (?:에|에서|은|는|이|가|을|를|의|로|으로|와|과|도|만|까지|부터|에게)(?= |$)/m;
+  for (const file of files) {
+    const text = read(file);
+    assert.doesNotMatch(text, /\u2014/, file + ': 줄표');
+    if (/test|\.css$/.test(file)) continue;
+    const shown = text.replace(/^\s*\/\/.*$|\s\/\/ .*$|\/\*[\s\S]*?\*\//gm, ''); // 코드 주석은 뺀다
+    assert.doesNotMatch(shown, particle, file + ': 앞말에 붙여 쓸 조사');
+    assert.doesNotMatch(shown, /중복차감|컬럼|플래그|\d(?:만|억|조)원/, file);
+  }
 });
 
 test('모든 페이지가 파비콘을 가리키고 그 파일이 있다', () => {

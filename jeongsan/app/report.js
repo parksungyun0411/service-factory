@@ -8,7 +8,6 @@ export const TYPE_LABELS = {
 
 export const formatWon = (n) => (n == null ? '' : Number(n).toLocaleString());
 
-// 정산서에 적힌 날짜 중 가장 이른 날과 늦은 날. 날짜를 읽지 못하면 빈 문자열.
 // 없는 날짜(13월, 2월 30일)면 null
 function isoDay(y, m, d) {
   const date = new Date(Date.UTC(y, m - 1, d));
@@ -43,6 +42,7 @@ function readDateCell(cell) {
   return end && end >= start ? [start, end] : null;
 }
 
+// 정산서에 적힌 날짜 중 가장 이른 날과 늦은 날. 날짜를 읽지 못하면 빈 문자열.
 // 읽지 못한 날짜가 하나라도 있으면 틀린 기간을 적지 않도록 비워 둔다. 숫자가 없는 칸(빈 칸, '합계')은 건너뛴다.
 export function settlementPeriod(records) {
   const cells = records.map((r) => r.date ?? '').filter((date) => /\d/.test(date)).map(readDateCell);

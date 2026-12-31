@@ -6,11 +6,17 @@ export function configError({ agreedRatePct, otherFixedFee, toleranceWon }) {
   return '';
 }
 
+// 금액에 수수료율을 매겨 원 단위로 반올림한다. 소수끼리 곱하면 420.5원이 420.49…원이 되어
+// 1원 적게 나올 수 있어, 수수료율을 정수(소수 넷째 자리까지)로 바꿔 곱하고 한 번만 나눈다.
+export function commissionAt(amount, ratePct) {
+  return Math.round(amount * Math.round(ratePct * 10000) / 1000000);
+}
+
 // 할인 전·후 금액이 둘 다 있으면 수수료를 어느 금액에 매겼는지 함께 알린다
 function discountBasis(r, config) {
   if (r.discountBefore == null || r.discountAfter == null || r.discountBefore === r.discountAfter) return '';
-  const before = Math.round(r.discountBefore * config.agreedRatePct / 100);
-  const after = Math.round(r.discountAfter * config.agreedRatePct / 100);
+  const before = commissionAt(r.discountBefore, config.agreedRatePct);
+  const after = commissionAt(r.discountAfter, config.agreedRatePct);
   const fitsBefore = Math.abs(r.commission - before) <= config.toleranceWon;
   const fitsAfter = Math.abs(r.commission - after) <= config.toleranceWon;
   let verdict = '어느 쪽과도 맞지 않음';
@@ -21,11 +27,10 @@ function discountBasis(r, config) {
 }
 
 export function checkExcessCommission(records, config) {
-  const rate = config.agreedRatePct / 100;
   const flags = [];
   for (const r of records) {
     if (r.orderAmount == null || r.commission == null) continue;
-    const expected = Math.round(r.orderAmount * rate);
+    const expected = commissionAt(r.orderAmount, config.agreedRatePct);
     const diff = r.commission - expected;
     if (diff > config.toleranceWon) {
       flags.push({
@@ -73,7 +78,7 @@ export function checkUnsettled(records, config) {
   for (const r of records) {
     if (r.orderAmount == null || r.orderAmount <= 0) continue;
     if (r.deposit != null && r.deposit !== 0) continue;
-    const commission = r.commission ?? Math.round(r.orderAmount * config.agreedRatePct / 100);
+    const commission = r.commission ?? commissionAt(r.orderAmount, config.agreedRatePct);
     const expected = r.orderAmount - commission - config.otherFixedFee;
     const actual = r.deposit ?? 0;
     flags.push({

@@ -6,9 +6,7 @@
 //   납입 비율: 정기형은 기 납입 월수/총 납입기간 월수, 부정기형은 기 납입 선수금액/총계약대금
 // 고시의 비율은 사업자가 뗄 수 있는 최대치이므로, 결과는 고시 기준으로 받아야 할 최소 금액이다.
 
-const ADMIN_RATE = 0.05;
 const ADMIN_CAP = 500000;
-const COMMISSION_RATE = 0.10;
 const COMMISSION_CAP = 500000;
 const REGULAR_MIN_ROUNDS = 12; // 정기형은 1년 이상 매월 같은 금액을 내는 계약
 const MAX_WON = 1_000_000_000; // 0을 더 붙인 입력을 거르려고 정한 상한. 고시에 있는 값은 아니다
@@ -44,9 +42,11 @@ export function computeRefund(input) {
   const capped = paid > totalContract;
   const paidTotal = Math.min(paid, totalContract);
 
-  const commissionMax = Math.min(totalContract * COMMISSION_RATE, COMMISSION_CAP);
-  const management = Math.round(Math.min(paidTotal * ADMIN_RATE, ADMIN_CAP));
-  const commission = Math.round(commissionMax * 0.75 + commissionMax * 0.25 * (paidTotal / totalContract));
+  // 소수를 곱하면 0.5원 자리에서 1원이 어긋날 수 있어, 정수끼리 곱하고 한 번만 나눈다
+  const management = Math.round(Math.min(paidTotal / 20, ADMIN_CAP)); // 5%
+  const commissionBase = Math.min(totalContract, COMMISSION_CAP * 10); // 10%가 한도에 닿는 총계약대금까지
+  // 10% × (75% + 25% × 납입 비율)
+  const commission = Math.round(commissionBase * (3 * totalContract + paidTotal) / (40 * totalContract));
   const expectedRefund = Math.max(0, paidTotal - management - commission);
 
   const result = {
@@ -60,7 +60,7 @@ export function computeRefund(input) {
       commission,
     },
     expectedRefund,
-    refundRate: Math.round((expectedRefund / paidTotal) * 1000) / 10,
+    refundRate: Math.round(expectedRefund * 1000 / paidTotal) / 10,
   };
 
   const hasActual = input.actualRefund !== undefined
@@ -72,7 +72,7 @@ export function computeRefund(input) {
     const actual = Number(input.actualRefund);
     result.actualRefund = actual;
     result.shortfall = result.expectedRefund - actual;
-    result.underpaid = result.shortfall > 0;
+    result.underpaid = result.shortfall > 1; // 1원은 공제액을 절사했는지 반올림했는지에 따른 차이로 본다
   }
   return result;
 }

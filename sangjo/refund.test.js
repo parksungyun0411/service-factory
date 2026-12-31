@@ -118,3 +118,29 @@ test('총계약대금·낸 금액·환급금이 10억원을 넘으면 입력을 
   }
   assert.equal(computeRefund({ productType: 'irregular', totalContract: 1_000_000_000, paidTotal: 1_000_000 }).ok, true);
 });
+
+test('공제액과 환급률은 정수로 계산한 반올림 값과 같다', () => {
+  const round = (n, d) => Number((2n * n + d) / (2n * d));
+  const check = (totalContract, paidTotal) => {
+    const r = computeRefund({ productType: 'irregular', totalContract, paidTotal });
+    const t = BigInt(totalContract), p = BigInt(paidTotal);
+    const management = Math.min(round(p, 20n), 500000);
+    // 모집수당(10%, 한도 50만원) × (75% + 25% × 납입 비율)
+    const commission = t < 5000000n ? round(3n * t + p, 40n) : round(375000n * t + 125000n * p, t);
+    const refund = Math.max(0, paidTotal - management - commission);
+    assert.deepEqual([r.deductions.management, r.deductions.commission, r.expectedRefund, r.refundRate],
+      [management, commission, refund, round(BigInt(refund) * 1000n, p) / 10], `${totalContract} ${paidTotal}`);
+  };
+  // 소수로 곱하면 0.5원이나 0.05%에서 어긋나던 값
+  for (const [total, paid] of [[329921, 75897], [2659073, 2260881], [16770000, 860000]]) check(total, paid);
+  for (let total = 100001; total <= 1_000_000_000; total = Math.floor(total * 1.07) + 3) {
+    for (let k = 1; k <= 200; k++) check(total, Math.ceil(total * k / 200));
+  }
+});
+
+test('차액이 1원이면 반올림 차이로 보고 underpaid로 세지 않는다', () => {
+  const input = { perPayment: 30000, totalRounds: 120, currentRound: 120 };
+  const { expectedRefund } = computeRefund(input);
+  assert.equal(computeRefund({ ...input, actualRefund: expectedRefund - 1 }).underpaid, false);
+  assert.equal(computeRefund({ ...input, actualRefund: expectedRefund - 2 }).underpaid, true);
+});

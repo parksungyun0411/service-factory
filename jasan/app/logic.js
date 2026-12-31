@@ -1,7 +1,7 @@
 // 유언이후: 순수 로직 (브라우저 전역 + Node require 듀얼 동작)
 
-// 계좌나 카드가 막히기 전에 자동결제부터 멈추도록 stop을 inherit, cancel 앞에 둔다
-const ACTION_PRIORITY = { refund: 0, stop: 1, inherit: 2, cancel: 3 };
+// 안심상속을 신청하면 계좌의 자동이체가 제한될 수 있어, 안심상속 조회를 권하는 refund, inherit보다 stop을 앞에 둔다
+const ACTION_PRIORITY = { stop: 0, refund: 1, inherit: 2, cancel: 3 };
 
 // selections: { [categoryId]: { items: string[], others: string[] } }
 // → 액션 우선순위로 정렬된 카테고리 그룹 배열

@@ -89,7 +89,7 @@ test('사망신고 창구는 방문과 우편만 안내한다', () => {
 
 test('상속재산을 다루는 항목은 법원의 심판을 고지받기 전에 처분하지 말라고 알린다', () => {
   // 대법원 2013다73520: 상속포기를 신고했어도 수리 심판이 고지되기 전에 처분하면 단순승인으로 본다
-  const warned = TASKS.filter((t) => t.caution).map((t) => t.id);
+  const warned = TASKS.filter((t) => /심판/.test(t.caution)).map((t) => t.id);
   assert.deepStrictEqual(warned, ['renounce', 'financial-claim', 'car-transfer', 'property-registration']);
   for (const id of warned) {
     const t = TASKS.find((x) => x.id === id);
